@@ -1,157 +1,264 @@
 import { motion } from "framer-motion";
-import { Github, Linkedin, Mail, Instagram, ChevronDown, FileText } from "lucide-react";
-import { Button } from "@/components/ui/button";
+import { Link } from "react-router-dom";
+import { useTheme } from "next-themes";
+import { useEffect, useState } from "react";
+import { PROFILE } from "@/data/portfolio";
+
+const PORTRAIT_MASK = [
+  "linear-gradient(to right, transparent 0%, rgba(0,0,0,0.4) 10%, #000 24%, #000 76%, rgba(0,0,0,0.4) 90%, transparent 100%)",
+  "linear-gradient(to bottom, transparent 0%, #000 4%, #000 56%, rgba(0,0,0,0.75) 70%, rgba(0,0,0,0.28) 84%, transparent 96%)",
+].join(", ");
+
+const FLICKER_INTERVAL_MS = 5000;
+const FLICKER_DURATION_MS = 300;
+const FLICKER_GAP_MS = 110;
 
 const Hero = () => {
-  return (
-    <section className="relative min-h-screen flex items-center justify-center overflow-hidden" aria-label="Hero Section">
-      {/* Background glow effects */}
-      <div className="absolute inset-0 overflow-hidden">
-        <div className="absolute top-1/4 left-1/4 w-96 h-96 bg-primary/20 rounded-full blur-3xl animate-float" />
-        <div className="absolute bottom-1/4 right-1/4 w-80 h-80 bg-accent/20 rounded-full blur-3xl animate-float" style={{ animationDelay: "-3s" }} />
-      </div>
+  const { resolvedTheme } = useTheme();
+  const [mounted, setMounted] = useState(false);
+  const [isRobotFlicker, setIsRobotFlicker] = useState(false);
 
-      {/* Grid pattern overlay */}
-      <div className="absolute inset-0 bg-[linear-gradient(rgba(255,255,255,0.02)_1px,transparent_1px),linear-gradient(90deg,rgba(255,255,255,0.02)_1px,transparent_1px)] bg-[size:64px_64px]" />
+  useEffect(() => {
+    setMounted(true);
+  }, []);
 
-      <div className="container relative z-10 px-6 text-center">
-        <motion.div
-          initial={{ opacity: 0, y: 20 }}
-          animate={{ opacity: 1, y: 0 }}
-          transition={{ duration: 0.5 }}
-          className="mb-4"
-        >
-          <span className="code-font text-primary text-sm tracking-wider">
-            &lt;hello world /&gt;
-          </span>
-        </motion.div>
+  useEffect(() => {
+    if (window.matchMedia?.("(prefers-reduced-motion: reduce)").matches) {
+      return;
+    }
 
-        <motion.h1
-          initial={{ opacity: 0, y: 20 }}
-          animate={{ opacity: 1, y: 0 }}
-          transition={{ duration: 0.5, delay: 0.1 }}
-          className="text-5xl md:text-7xl lg:text-8xl font-bold mb-6"
-        >
-          I'm{" "}
-          <span className="gradient-text">Teja Jetti</span>
-        </motion.h1>
+    const timeouts: number[] = [];
 
-        <motion.p
-          initial={{ opacity: 0, y: 20 }}
-          animate={{ opacity: 1, y: 0 }}
-          transition={{ duration: 0.5, delay: 0.2 }}
-          className="text-xl md:text-2xl text-muted-foreground max-w-2xl mx-auto mb-8 font-medium"
-        >
-          AI Developer | MERN Stack Developer | B.Tech CSE (Artificial Intelligence)
-        </motion.p>
+    const triggerDoubleFlicker = () => {
+      // Flash 1 (0.3s)
+      setIsRobotFlicker(true);
+      timeouts.push(
+        window.setTimeout(() => {
+          setIsRobotFlicker(false);
+        }, FLICKER_DURATION_MS)
+      );
 
-        <motion.p
-          initial={{ opacity: 0, y: 20 }}
-          animate={{ opacity: 1, y: 0 }}
-          transition={{ duration: 0.5, delay: 0.25 }}
-          className="text-base md:text-lg text-muted-foreground max-w-3xl mx-auto mb-8 leading-relaxed"
-        >
-          I'm Teja Jetti, an AI and Full Stack Developer passionate about building intelligent applications, modern web experiences, and real-world software solutions. I specialize in React, Node.js, Express, MongoDB, AI integrations, and cloud deployment.
-        </motion.p>
+      // Flash 2 (0.3s after brief gap)
+      const secondStart = FLICKER_DURATION_MS + FLICKER_GAP_MS;
+      timeouts.push(
+        window.setTimeout(() => {
+          setIsRobotFlicker(true);
+        }, secondStart)
+      );
+      timeouts.push(
+        window.setTimeout(() => {
+          setIsRobotFlicker(false);
+        }, secondStart + FLICKER_DURATION_MS)
+      );
+    };
 
-        <motion.div
-          initial={{ opacity: 0, y: 20 }}
-          animate={{ opacity: 1, y: 0 }}
-          transition={{ duration: 0.5, delay: 0.3 }}
-          className="flex flex-wrap gap-4 justify-center mb-12"
-        >
-          <Button
-            size="lg"
-            className="bg-primary text-primary-foreground hover:bg-primary/90 glow-effect font-medium"
-            onClick={() => document.getElementById("projects")?.scrollIntoView({ behavior: "smooth" })}
-            aria-label="View Projects"
-          >
-            View Projects
-          </Button>
-          <Button
-            size="lg"
-            variant="outline"
-            className="border-primary/50 text-foreground hover:bg-primary/10 hover:border-primary font-medium"
-            onClick={() => {
-              const link = document.createElement("a");
-              link.href = "/resume.pdf";
-              link.download = "Teja_Jetti_Resume.pdf";
-              link.click();
+    const intervalId = window.setInterval(triggerDoubleFlicker, FLICKER_INTERVAL_MS);
+
+    return () => {
+      window.clearInterval(intervalId);
+      timeouts.forEach((id) => window.clearTimeout(id));
+    };
+  }, []);
+
+  const isDark = mounted && resolvedTheme === "dark";
+
+  const scrollTo = (id: string) => {
+    document.getElementById(id)?.scrollIntoView({ behavior: "smooth" });
+  };
+
+  const renderPortrait = (sizeClass: string) => {
+    if (isDark) {
+      return (
+        <div className={`relative ${sizeClass} flex items-center justify-center`}>
+          <img
+            src="/teja-hero-torn.png?v=2"
+            onError={(e) => {
+              const target = e.currentTarget;
+              if (!target.dataset.fallback) {
+                target.dataset.fallback = "true";
+                target.src = "/teja-hero.png";
+              }
             }}
-            aria-label="Download Resume"
-          >
-            <FileText className="w-4 h-4 mr-2" />
-            Download Resume
-          </Button>
-          <Button
-            size="lg"
-            variant="outline"
-            className="border-accent/50 text-foreground hover:bg-accent/10 hover:border-accent font-medium"
-            onClick={() => document.getElementById("contact")?.scrollIntoView({ behavior: "smooth" })}
-            aria-label="Contact Me"
-          >
-            Contact Me
-          </Button>
-        </motion.div>
+            alt="Portrait of Teja Jetti with torn paper border"
+            className={`relative w-full h-full object-contain select-none pointer-events-none transition-opacity duration-[45ms] ${
+              isRobotFlicker ? "opacity-0" : "opacity-100"
+            }`}
+            style={{
+              filter: "drop-shadow(0 18px 40px rgba(0, 0, 0, 0.72))",
+            }}
+          />
+          <img
+            src="/teja-robot-torn.png?v=2"
+            alt=""
+            aria-hidden="true"
+            data-testid="hero-robot-portrait"
+            data-active={isRobotFlicker ? "true" : "false"}
+            className={`absolute inset-0 w-full h-full object-contain select-none pointer-events-none transition-opacity duration-[45ms] ${
+              isRobotFlicker ? "opacity-100 scale-[1.005]" : "opacity-0"
+            }`}
+            style={{
+              filter: "drop-shadow(0 18px 40px rgba(0, 0, 0, 0.72))",
+            }}
+          />
+          <div
+            aria-hidden="true"
+            className="pointer-events-none absolute inset-x-0 bottom-0 z-20 h-1/4 bg-gradient-to-t from-background via-background/40 to-transparent"
+          />
+        </div>
+      );
+    }
 
-        <motion.div
-          initial={{ opacity: 0, y: 20 }}
-          animate={{ opacity: 1, y: 0 }}
-          transition={{ duration: 0.5, delay: 0.4 }}
-          className="flex gap-6 justify-center"
-        >
-          <a
-            href="https://github.com/sivatejajetti"
-            target="_blank"
-            rel="noopener noreferrer"
-            className="text-muted-foreground hover:text-primary transition-colors"
-            aria-label="GitHub Profile"
+    return (
+      <div className={`relative ${sizeClass} flex items-center justify-center`}>
+        {/* Matching canvas backdrop inside same stacking context for seamless multiply */}
+        <div aria-hidden="true" className="absolute inset-0 bg-background" />
+        <img
+          src="/teja-hero.jpg"
+          alt="Portrait of Teja Jetti"
+          className={`relative w-full h-full object-cover object-[50%_10%] select-none pointer-events-none mix-blend-multiply contrast-[1.04] saturate-[0.95] transition-opacity duration-[45ms] ${
+            isRobotFlicker ? "opacity-0" : "opacity-100"
+          }`}
+          style={{
+            WebkitMaskImage: PORTRAIT_MASK,
+            WebkitMaskComposite: "source-in",
+            maskImage: PORTRAIT_MASK,
+            maskComposite: "intersect",
+          }}
+        />
+        <img
+          src="/teja-robot.jpg"
+          alt=""
+          aria-hidden="true"
+          data-testid="hero-robot-portrait"
+          data-active={isRobotFlicker ? "true" : "false"}
+          className={`absolute inset-0 w-full h-full object-cover object-[50%_10%] select-none pointer-events-none mix-blend-multiply contrast-[1.06] transition-opacity duration-[45ms] ${
+            isRobotFlicker ? "opacity-100 scale-[1.005]" : "opacity-0"
+          }`}
+          style={{
+            WebkitMaskImage: PORTRAIT_MASK,
+            WebkitMaskComposite: "source-in",
+            maskImage: PORTRAIT_MASK,
+            maskComposite: "intersect",
+          }}
+        />
+        <div
+          aria-hidden="true"
+          className="pointer-events-none absolute inset-x-0 bottom-0 z-20 h-1/3 bg-gradient-to-t from-background via-background/70 to-transparent"
+        />
+      </div>
+    );
+  };
+
+  return (
+    <section
+      aria-label="Hero"
+      className="relative min-h-[100svh] bg-background flex flex-col justify-between pt-24 pb-8 sm:pb-10 overflow-hidden"
+    >
+      {/* Full-Scale Centered Portrait Stage (Desktop) */}
+      <motion.div
+        initial={{ opacity: 0, scale: 0.985 }}
+        animate={{ opacity: 1, scale: 1 }}
+        transition={{ duration: 0.85, delay: 0.06, ease: [0.22, 1, 0.36, 1] }}
+        className="hidden lg:flex pointer-events-none absolute inset-0 items-center justify-center z-10 overflow-hidden"
+      >
+        {renderPortrait("w-[min(72vw,105vh,1080px)] aspect-square")}
+      </motion.div>
+
+      {/* Main Asymmetrical Foreground Layer */}
+      <div className="editorial-container flex-1 flex items-center w-full relative z-20">
+        <div className="w-full grid grid-cols-1 lg:grid-cols-12 items-center gap-6 lg:gap-4">
+          {/* Left: Oversized Display Name */}
+          <motion.div
+            initial={{ opacity: 0, y: 24 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ duration: 0.7, ease: [0.22, 1, 0.36, 1] }}
+            className="lg:col-span-5 pt-2 lg:pt-0"
           >
-            <Github className="w-6 h-6" />
-          </a>
-          <a
-            href="https://linkedin.com/in/teja-jetti-970158353"
-            target="_blank"
-            rel="noopener noreferrer"
-            className="text-muted-foreground hover:text-primary transition-colors"
-            aria-label="LinkedIn Profile"
+            <h1 className="text-[clamp(5.25rem,12.5vw,14rem)] font-semibold tracking-[-0.05em] leading-[0.86] text-foreground select-none">
+              {PROFILE.firstName}
+              <br />
+              {PROFILE.lastName}
+            </h1>
+          </motion.div>
+
+          {/* Mobile / Tablet Portrait */}
+          <motion.div
+            initial={{ opacity: 0, scale: 0.985 }}
+            animate={{ opacity: 1, scale: 1 }}
+            transition={{ duration: 0.85, delay: 0.08, ease: [0.22, 1, 0.36, 1] }}
+            className="lg:hidden flex justify-center items-center relative my-[-1rem]"
           >
-            <Linkedin className="w-6 h-6" />
-          </a>
-          <a
-            href="https://instagram.com/t3ja_j"
-            target="_blank"
-            rel="noopener noreferrer"
-            className="text-muted-foreground hover:text-primary transition-colors"
-            aria-label="Instagram Profile"
+            {renderPortrait("w-full max-w-[570px] aspect-square")}
+          </motion.div>
+
+          {/* Spacer on Desktop where portrait centers */}
+          <div className="hidden lg:block lg:col-span-3" />
+
+          {/* Right: Editorial Bio Statement */}
+          <motion.div
+            initial={{ opacity: 0, y: 18 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ duration: 0.7, delay: 0.16, ease: [0.22, 1, 0.36, 1] }}
+            className="lg:col-span-4 flex lg:justify-end"
           >
-            <Instagram className="w-6 h-6" />
-          </a>
-          <a
-            href="mailto:sivatejajetti@gmail.com"
-            className="text-muted-foreground hover:text-primary transition-colors"
-            aria-label="Send Email"
-          >
-            <Mail className="w-6 h-6" />
-          </a>
-        </motion.div>
+            <div className="max-w-[480px] space-y-6">
+              <p className="text-2xl sm:text-[28px] lg:text-[34px] leading-[1.32] tracking-[-0.02em] text-foreground/90 font-normal">
+                {PROFILE.tagline}
+              </p>
+
+              <button
+                type="button"
+                onClick={() => scrollTo("projects")}
+                className="group inline-flex items-center gap-2.5 text-sm sm:text-base font-mono uppercase tracking-[0.14em] text-muted-foreground hover:text-foreground transition-colors"
+              >
+                <span>Explore Selected Work</span>
+                <span className="inline-block group-hover:translate-y-0.5 transition-transform">
+                  ↓
+                </span>
+              </button>
+            </div>
+          </motion.div>
+        </div>
       </div>
 
-
-
-      {/* Scroll indicator */}
+      {/* Bottom Editorial Strip (Disciplines + CTA Pills) */}
       <motion.div
-        initial={{ opacity: 0 }}
-        animate={{ opacity: 1 }}
-        transition={{ delay: 3 }}
-        className="absolute bottom-8 left-1/2 -translate-x-1/2"
+        initial={{ opacity: 0, y: 12 }}
+        animate={{ opacity: 1, y: 0 }}
+        transition={{ duration: 0.6, delay: 0.24, ease: [0.22, 1, 0.36, 1] }}
+        className="editorial-container w-full pt-4 relative z-20"
       >
-        <motion.div
-          animate={{ y: [0, 8, 0] }}
-          transition={{ duration: 1.5, repeat: Infinity }}
-        >
-          <ChevronDown className="w-6 h-6 text-muted-foreground" />
-        </motion.div>
+        <div className="flex flex-col md:flex-row md:items-center justify-between gap-5">
+          {/* Three Micro Pillars */}
+          <div className="grid grid-cols-3 gap-4 sm:gap-10 lg:gap-16 flex-1 max-w-4xl">
+            {PROFILE.pillars.map((pillar) => (
+              <span
+                key={pillar}
+                className="font-mono text-xs sm:text-sm md:text-base uppercase tracking-[0.12em] text-foreground/85"
+              >
+                {pillar}
+              </span>
+            ))}
+          </div>
+
+          {/* Right Pill Actions (Graphify + Get in touch) */}
+          <div className="flex items-center gap-3 self-start md:self-auto">
+            <Link
+              to="/graphify"
+              className="px-6 py-3 rounded-full bg-secondary text-secondary-foreground text-base sm:text-lg font-medium tracking-[-0.01em] hover:bg-muted transition-colors inline-flex items-center gap-2.5"
+            >
+              <span className="w-2.5 h-2.5 rounded-full bg-emerald-500 animate-pulse" />
+              <span>Graphify</span>
+            </Link>
+            <button
+              type="button"
+              onClick={() => scrollTo("contact")}
+              className="px-6 py-3 rounded-full bg-primary text-primary-foreground text-base sm:text-lg font-medium tracking-[-0.01em] hover:opacity-85 transition-opacity"
+            >
+              Get in touch
+            </button>
+          </div>
+        </div>
       </motion.div>
     </section>
   );

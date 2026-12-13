@@ -1,44 +1,32 @@
-# Protfolio
+# Teja Jetti — Portfolio
 
-Personal developer portfolio built with React, TypeScript, Vite, and Tailwind CSS. Showcases projects, skills, education, and contact information with a clean, responsive, and animated UI.
+Editorial developer portfolio built with React, TypeScript, Vite, Tailwind CSS, Framer Motion, and Recharts.
 
 ## Overview
 
-This repository contains a component-driven portfolio site featuring project highlights, an interactive skills section, education, and a contact form. It uses Framer Motion for subtle animations and a set of reusable UI primitives under `src/components/ui/` to keep layouts consistent and easy to maintain.
+- **Swiss Editorial Hero**: Asymmetrical layout featuring live IST clock, feathered studio portrait (`public/teja-hero.jpg`) in light mode, torn-paper cutout (`public/teja-hero-torn.png`) in dark mode, full-screen navigation overlay (`Ctrl/Cmd + K`), and dual-theme Light/Dark support.
+- **Selected Work**: Numbered project index with sticky preview inspector and architectural case-study modals.
+- **Graphify (`/graphify`)**: Interactive SVG dependency graph connecting projects to core capabilities alongside live GitHub telemetry.
+- **Printable Resume (`/resume`)**: Clean A4 print-styled summary view synced with `src/data/portfolio.ts`.
 
-## Highlights
+## Customizing Content
 
-- Component-based architecture with reusable UI building blocks
-- Animated, accessible, and mobile-first design using Tailwind CSS + Framer Motion
-- Pages for Projects, Skills, Education, and Contact
-- Easy to customize: add  hb or replace projects in `src/components/portfolio/`
+All profile details, projects, skills, experience, and education live in [`src/data/portfolio.ts`](src/data/portfolio.ts).
 
-## Tech Stack
+To enable direct background contact form submissions without opening a mail client, copy `.env.example` to `.env` and set `VITE_WEB3FORMS_KEY` with a Web3Forms access key.
 
-- React
-- TypeScript
-- Vite
-- Tailwind CSS
-- Framer Motion
-
-## Run locally
-
-Install dependencies and start the dev server:
+## Local Development
 
 ```bash
 npm install
 npm run dev
 ```
 
-Build for production:
+Build and verify:
 
 ```bash
 npm run build
+npm test
 ```
 
-## Suggested GitHub topics
-
-portfolio, react, typescript, vite, tailwindcss, framer-motion, web-development
-
-Visit Site : https://tejajetti.vercel.app/
-
+Live site: https://tejajetti.vercel.app/

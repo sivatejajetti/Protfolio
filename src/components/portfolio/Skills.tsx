@@ -1,96 +1,64 @@
 import { motion } from "framer-motion";
-import { Code2, Layout, Server, Database, Bot, Settings, Cloud } from "lucide-react";
-
-const skillCategories = [
-  {
-    title: "Programming Languages",
-    icon: Code2,
-    skills: ["Java", "C", "Python", "JavaScript", "TypeScript", "SQL", "HTML", "CSS"],
-  },
-  {
-    title: "Frontend",
-    icon: Layout,
-    skills: ["React", "Next.js 15", "HTML5", "CSS3", "Tailwind CSS", "Framer Motion", "Recharts"],
-  },
-  {
-    title: "Backend",
-    icon: Server,
-    skills: ["Node.js", "Express"],
-  },
-  {
-    title: "Databases",
-    icon: Database,
-    skills: ["MongoDB", "SQLite3", "SQL"],
-  },
-  {
-    title: "AI & ML",
-    icon: Bot,
-    skills: ["Gemini AI", "YOLO11", "NVIDIA NIM", "Machine Learning", "Computer Vision"],
-  },
-  {
-    title: "Tools",
-    icon: Settings,
-    skills: ["Android Studio", "Git", "VS Code", "Vite", "Postman"],
-  },
-  {
-    title: "Cloud",
-    icon: Cloud,
-    skills: ["Vercel", "Cloud Deployment", "Netlify"],
-  },
-];
+import { Link } from "react-router-dom";
+import { ArrowUpRight } from "lucide-react";
+import { SKILL_GROUPS } from "@/data/portfolio";
 
 const Skills = () => {
   return (
-    <section id="skills" className="py-24 relative overflow-hidden">
-      {/* Background Glow */}
-      <div className="absolute inset-0 bg-gradient-to-b from-transparent via-secondary/20 to-transparent pointer-events-none" />
-      <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[500px] h-[500px] bg-primary/5 rounded-full blur-3xl pointer-events-none" />
-
-      <div className="container px-6 relative z-10">
-        <motion.div
-          initial={{ opacity: 0, y: 20 }}
-          whileInView={{ opacity: 1, y: 0 }}
-          transition={{ duration: 0.5 }}
-          viewport={{ once: true }}
-          className="text-center mb-16"
-        >
-          <span className="code-font text-primary text-sm tracking-wider">
-            &lt;skills /&gt;
-          </span>
-          <h2 className="text-4xl md:text-5xl font-bold mt-4 mb-6">
-            Tech <span className="gradient-text">Stack</span>
-          </h2>
-        </motion.div>
-
-        <div className="grid md:grid-cols-2 lg:grid-cols-3 gap-6 max-w-6xl mx-auto">
-          {skillCategories.map((category, catIndex) => (
-            <motion.div
-              key={category.title}
-              initial={{ opacity: 0, y: 20 }}
-              whileInView={{ opacity: 1, y: 0 }}
-              transition={{ duration: 0.4, delay: catIndex * 0.05 }}
-              viewport={{ once: true }}
-              className="glass-card rounded-2xl p-6 hover-glow flex flex-col justify-between"
+    <section id="skills" className="py-24 sm:py-36 border-t border-border/80">
+      <div className="editorial-container">
+        <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-end mb-16 sm:mb-20">
+          <div className="lg:col-span-7 space-y-4">
+            <p className="editorial-kicker">03 / Capabilities</p>
+            <h2 className="text-5xl sm:text-7xl font-semibold tracking-[-0.04em] leading-[1.02]">
+              Stack &amp; tooling.
+            </h2>
+          </div>
+          <div className="lg:col-span-5 lg:text-right">
+            <Link
+              to="/graphify"
+              className="inline-flex items-center gap-2.5 px-6 py-3 rounded-full border border-border bg-card hover:bg-primary hover:text-primary-foreground text-sm sm:text-base font-mono uppercase tracking-wider transition-colors"
             >
-              <div>
-                <div className="flex items-center gap-3 mb-6">
-                  <div className="p-2.5 rounded-lg bg-primary/10 border border-primary/20">
-                    <category.icon className="w-6 h-6 text-primary" />
-                  </div>
-                  <h3 className="text-xl font-bold tracking-tight">{category.title}</h3>
-                </div>
+              <span>Inspect Interactive Skill Graph</span>
+              <ArrowUpRight className="w-4 h-4" />
+            </Link>
+          </div>
+        </div>
 
-                <div className="flex flex-wrap gap-2.5">
-                  {category.skills.map((skill) => (
-                    <motion.span
-                      key={skill}
-                      whileHover={{ scale: 1.05, y: -2 }}
-                      className="px-3.5 py-1.5 rounded-lg bg-secondary/80 border border-border text-sm font-medium hover:border-primary/50 transition-colors cursor-default"
-                    >
-                      {skill}
-                    </motion.span>
-                  ))}
+        {/* Hairline List of Skill Domains */}
+        <div className="border-t border-border">
+          {SKILL_GROUPS.map((group, idx) => (
+            <motion.div
+              key={group.index}
+              initial={{ opacity: 0, y: 14 }}
+              whileInView={{ opacity: 1, y: 0 }}
+              viewport={{ once: true, margin: "-50px" }}
+              transition={{ duration: 0.45, delay: idx * 0.05 }}
+              className="grid grid-cols-1 lg:grid-cols-12 gap-6 lg:gap-8 py-10 sm:py-12 border-b border-border items-start"
+            >
+              <div className="lg:col-span-5 flex items-baseline gap-6">
+                <span className="font-mono text-base text-muted-foreground tabular-nums">
+                  {group.index}
+                </span>
+                <div>
+                  <h3 className="text-3xl sm:text-4xl font-semibold tracking-[-0.025em]">
+                    {group.title}
+                  </h3>
+                  <p className="text-base sm:text-lg text-muted-foreground mt-2 max-w-sm leading-relaxed">
+                    {group.summary}
+                  </p>
                 </div>
+              </div>
+
+              <div className="lg:col-span-7 flex flex-wrap gap-3 pl-10 lg:pl-0">
+                {group.items.map((skill) => (
+                  <span
+                    key={skill}
+                    className="px-5 py-2.5 rounded-full border border-border bg-card text-sm sm:text-base font-medium hover:border-foreground/50 transition-colors"
+                  >
+                    {skill}
+                  </span>
+                ))}
               </div>
             </motion.div>
           ))}

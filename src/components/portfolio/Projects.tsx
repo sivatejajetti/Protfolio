@@ -1,276 +1,198 @@
 import { useState } from "react";
-import { motion } from "framer-motion";
-import { ExternalLink, Github, Folder, Eye } from "lucide-react";
-import { Button } from "@/components/ui/button";
+import { motion, AnimatePresence } from "framer-motion";
+import { ArrowUpRight, Github } from "lucide-react";
+import { PROJECTS, ProjectItem } from "@/data/portfolio";
 import ProjectModal from "./ProjectModal";
 
-export type Project = {
-  title: string;
-  description: string;
-  longDescription: string;
-  tech: string[];
-  github?: string;
-  live?: string;
-  image: string;
-  featured: boolean;
-};
-
-const projects: Project[] = [
-  {
-    title: "VitalMe",
-    description: "An end-to-end fitness telemetry hub that integrates metrics from wearables and processes data with AI analytics.",
-    longDescription: "VitalMe is a comprehensive fitness platform connected with the Google Fit REST API for wearable health metrics. Features include an intelligent Gemini AI health chatbot, sleep and task telemetry dashboards, and an automated computer vision pushup validation system powered by YOLO and MediaPipe. Fully deployed and functional.",
-    tech: ["React", "Node.js", "MongoDB", "Google Fit API", "Gemini AI", "MediaPipe"],
-    github: "https://github.com/mrsivateja/VitalMe",
-    live: "https://vitalme.vercel.app",
-    image: "/vitalme.png",
-    featured: true,
-  },
-  {
-    title: "Mr.Cypher",
-    description: "An advanced web-based cryptography playground and ethical hacking sandbox for simulating classical and modern encryption ciphers.",
-    longDescription: "Mr.Cypher is an interactive cryptographic tool that visualizes encoding, decoding, and crack-simulation processes. It supports classical algorithms like Caesar, Vigenère, and Playfair alongside modern standards (AES, DES) and key hash functions (MD5, SHA-256). It includes a functional virtual console for interactive cracking challenges.",
-    tech: ["React", "TypeScript", "Tailwind CSS", "CryptoJS", "Framer Motion"],
-    github: "https://github.com/sivatejajetti/Mr.Cypher",
-    live: "https://mrcypher.vercel.app",
-    image: "/mrcypher.png",
-    featured: true,
-  },
-  {
-    title: "College Management System",
-    description: "An AI-powered academic operations ERP platform featuring coordinate geofencing attendance validation and real-time campus assistance.",
-    longDescription: "College360 is a university operations ERP platform built to digitize academic processes. It implements tenant Role-Based Access Control, coordinate-verified geofencing classroom attendance, academic ID generation, and an automated Gemini AI student support assistant with clean responsive charts.",
-    tech: ["React", "Node.js", "SQLite3", "Gemini AI", "Recharts", "Framer Motion"],
-    github: "https://github.com/sandeep2409-gitch/college360",
-    image: "/college360.png",
-    featured: true,
-  },
-  {
-    title: "Farm Direct D2C",
-    description: "Modern direct-to-consumer platform for farmers featuring AI crop classification and voice controls.",
-    longDescription: "Farm Direct is a Next.js 15 agriculture portal enabling direct farmer-to-consumer sales. It includes a voice command interface, YOLO11-based crop health and grading analysis, a KisanGPT assistant routed via NVIDIA NIM, and secure local SQLite storage.",
-    tech: ["Next.js 15", "React 19", "YOLO11", "NVIDIA NIM", "SQLite", "Tailwind CSS"],
-    github: "https://github.com/sivatejajetti/FarmDirect",
-    live: "https://tejafarmdirect.vercel.app",
-    image: "/farmdirect.png",
-    featured: false,
-  },
-  {
-    title: "Portfolio Website",
-    description: "Personal portfolio website built with modern technologies, animations, and search optimizations.",
-    longDescription: "My personal developer portfolio, which you're looking at right now! It features custom glassmorphic aesthetics, a structured Person schema for search engines, a responsive contact form, and high-performance preloads. Fully responsive across mobile, tablet, and desktop viewports.",
-    tech: ["React", "TypeScript", "Tailwind CSS", "Framer Motion", "Vite"],
-    github: "https://github.com/sivatejajetti/protfolio",
-    live: "https://tejajetti.vercel.app",
-    image: "/placeholder.svg",
-    featured: false,
-  },
-];
-
 const Projects = () => {
-  const [selectedProject, setSelectedProject] = useState<Project | null>(null);
+  const [hoveredProject, setHoveredProject] = useState<ProjectItem | null>(null);
+  const [selectedProject, setSelectedProject] = useState<ProjectItem | null>(null);
   const [isModalOpen, setIsModalOpen] = useState(false);
 
-  const openModal = (project: Project) => {
+  const openModal = (project: ProjectItem) => {
     setSelectedProject(project);
     setIsModalOpen(true);
   };
 
-  const featuredProjects = projects.filter(p => p.featured);
-  const otherProjects = projects.filter(p => !p.featured);
-
   return (
-    <section id="projects" className="py-24 relative overflow-hidden">
-      <div className="container px-6 relative z-10">
-        <motion.div
-          initial={{ opacity: 0, y: 20 }}
-          whileInView={{ opacity: 1, y: 0 }}
-          transition={{ duration: 0.5 }}
-          viewport={{ once: true }}
-          className="text-center mb-16"
-        >
-          <span className="code-font text-primary text-sm tracking-wider">
-            &lt;projects /&gt;
-          </span>
-          <h2 className="text-4xl md:text-5xl font-bold mt-4 mb-6">
-            Featured <span className="gradient-text">Projects</span>
-          </h2>
-        </motion.div>
+    <section id="projects" className="py-24 sm:py-36 border-t border-border/80 relative">
+      <div className="editorial-container">
+        {/* Section Header */}
+        <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-end mb-16 sm:mb-24">
+          <div className="lg:col-span-7 space-y-4">
+            <p className="editorial-kicker">01 / Selected Work</p>
+            <h2 className="text-5xl sm:text-7xl md:text-8xl font-semibold tracking-[-0.04em] leading-[0.98]">
+              Built for utility,
+              <br />
+              <span className="text-muted-foreground">engineered end-to-end.</span>
+            </h2>
+          </div>
+          <div className="lg:col-span-5 lg:text-right">
+            <p className="text-lg sm:text-xl text-muted-foreground max-w-lg lg:ml-auto leading-relaxed">
+              Four shipped applications spanning computer vision telemetry, applied cryptography,
+              geofenced campus operations, and agricultural AI. Click any row for architecture details.
+            </p>
+          </div>
+        </div>
 
-        {/* Featured Projects */}
-        <div className="space-y-16 mb-24 max-w-6xl mx-auto">
-          {featuredProjects.map((project, index) => {
-            const isEven = index % 2 === 0;
-            return (
-              <motion.div
-                key={project.title}
-                initial={{ opacity: 0, y: 30 }}
-                whileInView={{ opacity: 1, y: 0 }}
-                transition={{ duration: 0.6 }}
-                viewport={{ once: true }}
-                className={`flex flex-col ${
-                  isEven ? "lg:flex-row" : "lg:flex-row-reverse"
-                } gap-8 items-center glass-card rounded-2xl p-8 hover-glow group`}
-              >
-                {/* Image Section */}
-                <div
-                  className="w-full lg:w-1/2 overflow-hidden rounded-xl border border-border/40 relative aspect-video cursor-pointer"
+        {/* Editorial Numbered Index + Sticky Preview */}
+        <div className="grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-12 items-start">
+          {/* Project Rows */}
+          <div
+            className="lg:col-span-7 border-t border-border"
+            onMouseLeave={() => setHoveredProject(null)}
+          >
+            {PROJECTS.map((project, index) => {
+              const isHovered = hoveredProject?.id === project.id;
+
+              return (
+                <motion.article
+                  key={project.id}
+                  initial={{ opacity: 0, y: 18 }}
+                  whileInView={{ opacity: 1, y: 0 }}
+                  viewport={{ once: true, margin: "-60px" }}
+                  transition={{ duration: 0.45, delay: index * 0.06 }}
+                  onMouseEnter={() => setHoveredProject(project)}
                   onClick={() => openModal(project)}
+                  role="button"
+                  tabIndex={0}
+                  onKeyDown={(e) => {
+                    if (e.key === "Enter" || e.key === " ") {
+                      e.preventDefault();
+                      openModal(project);
+                    }
+                  }}
+                  className="group border-b border-border py-9 sm:py-11 cursor-pointer transition-colors hover:bg-secondary/40 -mx-3 sm:-mx-4 px-3 sm:px-4 rounded-xl"
                 >
-                  <img
-                    src={project.image}
-                    alt={`${project.title} project screenshot`}
-                    loading="lazy"
-                    className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500"
-                  />
-                  <div className="absolute inset-0 bg-black/40 opacity-0 group-hover:opacity-100 transition-opacity flex items-center justify-center">
-                    <span className="code-font text-white bg-primary/80 px-4 py-2 rounded-full text-sm font-semibold flex items-center gap-2">
-                      <Eye className="w-4 h-4" /> View Details
-                    </span>
-                  </div>
-                </div>
-
-                {/* Details Section */}
-                <div className="w-full lg:w-1/2 space-y-4">
-                  <span className="code-font text-primary text-xs uppercase tracking-wider font-semibold">
-                    Featured Project
-                  </span>
-                  <h3
-                    className="text-2xl md:text-3xl font-bold group-hover:text-primary transition-colors cursor-pointer"
-                    onClick={() => openModal(project)}
-                  >
-                    {project.title}
-                  </h3>
-                  <p className="text-muted-foreground leading-relaxed">
-                    {project.description}
-                  </p>
-                  
-                  <div className="flex flex-wrap gap-2 pt-2">
-                    {project.tech.map(tech => (
-                      <span
-                        key={tech}
-                        className="code-font text-xs px-3 py-1 bg-secondary border border-border rounded-full text-primary"
-                      >
-                        {tech}
+                  <div className="flex flex-col sm:flex-row sm:items-start justify-between gap-4">
+                    {/* Left: Number + Title + Subtitle */}
+                    <div className="flex items-start gap-5 sm:gap-7">
+                      <span className="font-mono text-base sm:text-lg text-muted-foreground pt-2 tabular-nums">
+                        {project.number}
                       </span>
-                    ))}
-                  </div>
+                      <div className="space-y-2.5">
+                        <div className="flex flex-wrap items-center gap-3">
+                          <h3 className="text-4xl sm:text-5xl font-semibold tracking-[-0.03em] group-hover:translate-x-1 transition-transform duration-300">
+                            {project.title}
+                          </h3>
+                          <span className="font-mono text-xs sm:text-sm uppercase tracking-wider px-3.5 py-1 rounded-full border border-border text-muted-foreground">
+                            {project.category}
+                          </span>
+                        </div>
+                        <p className="text-lg sm:text-xl text-muted-foreground max-w-xl leading-relaxed">
+                          {project.description}
+                        </p>
+                      </div>
+                    </div>
 
-                  <div className="flex flex-wrap gap-4 pt-4">
-                    {project.github && (
-                      <Button
-                        variant="outline"
-                        size="sm"
-                        className="border-border hover:border-primary/50 hover:bg-primary/10"
-                        asChild
-                      >
+                    {/* Right: Year + Quick Actions */}
+                    <div className="flex items-center gap-3 sm:gap-4 pl-10 sm:pl-0 shrink-0 pt-1">
+                      <span className="font-mono text-sm sm:text-base text-muted-foreground tabular-nums">
+                        {project.year}
+                      </span>
+
+                      {project.github && (
                         <a
                           href={project.github}
                           target="_blank"
                           rel="noopener noreferrer"
-                          aria-label={`View ${project.title} source code on GitHub`}
+                          onClick={(e) => e.stopPropagation()}
+                          aria-label={`${project.title} GitHub repository`}
+                          className="w-11 h-11 rounded-full border border-border flex items-center justify-center text-muted-foreground hover:text-foreground hover:border-foreground/40 transition-colors"
                         >
-                          <Github className="w-4 h-4 mr-2" />
-                          GitHub
+                          <Github className="w-5 h-5" />
                         </a>
-                      </Button>
-                    )}
-                    {project.live && (
-                      <Button
-                        size="sm"
-                        className="bg-primary text-primary-foreground hover:bg-primary/90 glow-effect"
-                        asChild
-                      >
+                      )}
+
+                      {project.live && (
                         <a
                           href={project.live}
                           target="_blank"
                           rel="noopener noreferrer"
-                          aria-label={`Visit ${project.title} live demo`}
+                          onClick={(e) => e.stopPropagation()}
+                          aria-label={`${project.title} live deployment`}
+                          className={`w-11 h-11 rounded-full flex items-center justify-center transition-all ${
+                            isHovered
+                              ? "bg-primary text-primary-foreground"
+                              : "border border-border text-foreground hover:bg-primary hover:text-primary-foreground"
+                          }`}
                         >
-                          <ExternalLink className="w-4 h-4 mr-2" />
-                          Live Demo
+                          <ArrowUpRight className="w-5 h-5" />
                         </a>
-                      </Button>
-                    )}
-                    <Button
-                      variant="ghost"
-                      size="sm"
-                      className="text-muted-foreground hover:text-foreground"
-                      onClick={() => openModal(project)}
-                      aria-label={`View details modal for ${project.title}`}
-                    >
-                      Details
-                    </Button>
+                      )}
+                    </div>
                   </div>
-                </div>
-              </motion.div>
-            );
-          })}
-        </div>
 
-        {/* Other Projects Grid */}
-        <motion.h3
-          initial={{ opacity: 0, y: 20 }}
-          whileInView={{ opacity: 1, y: 0 }}
-          transition={{ duration: 0.5 }}
-          viewport={{ once: true }}
-          className="text-2xl font-bold text-center mb-8"
-        >
-          Other Projects
-        </motion.h3>
-        <div className="grid md:grid-cols-2 lg:grid-cols-3 gap-6 max-w-6xl mx-auto">
-          {otherProjects.map((project, index) => (
-            <motion.div
-              key={project.title}
-              initial={{ opacity: 0, y: 20 }}
-              whileInView={{ opacity: 1, y: 0 }}
-              transition={{ duration: 0.5, delay: index * 0.1 }}
-              viewport={{ once: true }}
-              className="glass-card rounded-xl p-6 hover-glow group flex flex-col h-full cursor-pointer"
-              onClick={() => openModal(project)}
-            >
-              <div className="flex items-center justify-between mb-4">
-                <Folder className="w-10 h-10 text-primary" />
-                <div className="flex gap-3">
-                  {project.github && (
-                    <a
-                      href={project.github}
-                      target="_blank"
-                      rel="noopener noreferrer"
-                      className="text-muted-foreground hover:text-primary transition-colors z-10"
-                      onClick={(e) => e.stopPropagation()}
-                      aria-label={`View ${project.title} GitHub repository`}
-                    >
-                      <Github className="w-5 h-5" />
-                    </a>
-                  )}
-                  {project.live && (
-                    <a
-                      href={project.live}
-                      target="_blank"
-                      rel="noopener noreferrer"
-                      className="text-muted-foreground hover:text-primary transition-colors z-10"
-                      onClick={(e) => e.stopPropagation()}
-                      aria-label={`Visit ${project.title} live demo website`}
-                    >
-                      <ExternalLink className="w-5 h-5" />
-                    </a>
-                  )}
-                </div>
+                  {/* Mobile/Tablet Inline Preview + Stack Pills */}
+                  <div className="mt-6 pl-10 sm:pl-14 space-y-4">
+                    <div className="flex flex-wrap gap-2">
+                      {project.tech.map((t) => (
+                        <span
+                          key={t}
+                          className="font-mono text-xs sm:text-sm px-3.5 py-1.5 rounded-md bg-secondary/80 text-secondary-foreground"
+                        >
+                          {t}
+                        </span>
+                      ))}
+                    </div>
+
+                    <div className="lg:hidden overflow-hidden rounded-xl border border-border aspect-[16/10] bg-secondary">
+                      <img
+                        src={project.image}
+                        alt={`${project.title} preview`}
+                        loading="lazy"
+                        className="w-full h-full object-cover"
+                      />
+                    </div>
+                  </div>
+                </motion.article>
+              );
+            })}
+          </div>
+
+          {/* Desktop Sticky Visual Preview Inspector (~2x larger frame & text) */}
+          <div className="hidden lg:block lg:col-span-5 sticky top-28">
+            <div className="editorial-surface rounded-2xl p-6 space-y-5 overflow-hidden">
+              <div className="flex items-center justify-between text-sm font-mono uppercase tracking-[0.14em] text-muted-foreground px-1">
+                <span>
+                  {hoveredProject ? `${hoveredProject.number} · ${hoveredProject.title}` : "Preview Frame"}
+                </span>
+                <span>{hoveredProject ? hoveredProject.year : "Hover a row"}</span>
               </div>
-              <h4 className="text-lg font-semibold mb-2 group-hover:text-primary transition-colors">
-                {project.title}
-              </h4>
-              <p className="text-sm text-muted-foreground mb-4 flex-1">{project.description}</p>
-              <div className="flex flex-wrap gap-2">
-                {project.tech.map(tech => (
-                  <span key={tech} className="code-font text-xs text-muted-foreground">
-                    {tech}
-                  </span>
-                ))}
+
+              <div className="relative aspect-[4/3.6] rounded-xl overflow-hidden bg-secondary border border-border/70">
+                <AnimatePresence mode="wait">
+                  <motion.img
+                    key={(hoveredProject || PROJECTS[0]).id}
+                    src={(hoveredProject || PROJECTS[0]).image}
+                    alt={(hoveredProject || PROJECTS[0]).title}
+                    initial={{ opacity: 0.4, scale: 1.03 }}
+                    animate={{ opacity: 1, scale: 1 }}
+                    exit={{ opacity: 0.4 }}
+                    transition={{ duration: 0.25, ease: "easeOut" }}
+                    className="w-full h-full object-cover"
+                  />
+                </AnimatePresence>
               </div>
-            </motion.div>
-          ))}
+
+              <div className="px-1 space-y-3">
+                <p className="text-xl font-semibold tracking-[-0.015em]">
+                  {(hoveredProject || PROJECTS[0]).subtitle}
+                </p>
+                <p className="text-base text-muted-foreground leading-relaxed line-clamp-3">
+                  {(hoveredProject || PROJECTS[0]).longDescription}
+                </p>
+                <button
+                  type="button"
+                  onClick={() => openModal(hoveredProject || PROJECTS[0])}
+                  className="pt-1 inline-flex items-center gap-2 text-sm font-mono uppercase tracking-wider text-foreground hover:opacity-70 transition-opacity"
+                >
+                  <span>Open Case Study</span>
+                  <ArrowUpRight className="w-4 h-4" />
+                </button>
+              </div>
+            </div>
+          </div>
         </div>
       </div>
 

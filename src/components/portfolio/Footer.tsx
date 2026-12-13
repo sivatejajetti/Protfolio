@@ -1,51 +1,57 @@
-import { Github, Linkedin, Instagram, Mail } from "lucide-react";
+import { Link } from "react-router-dom";
+import { ArrowUpRight } from "lucide-react";
+import { PROFILE } from "@/data/portfolio";
 
 const Footer = () => {
-  return (
-    <footer className="py-8 border-t border-border" aria-label="Site Footer">
-      <div className="container px-6">
-        <div className="flex flex-col md:flex-row items-center justify-between gap-4">
-          <div className="text-muted-foreground text-sm space-y-1 text-center md:text-left">
-            <p className="font-semibold text-foreground">© 2026 Teja Jetti</p>
-            <p className="text-xs">Built with React + Node.js</p>
-          </div>
+  const scrollToTop = () => {
+    window.scrollTo({ top: 0, behavior: "smooth" });
+  };
 
-          <div className="flex gap-4" aria-label="Social Links">
+  return (
+    <footer className="border-t border-border/80 py-12 sm:py-14" aria-label="Site Footer">
+      <div className="editorial-container flex flex-col md:flex-row items-start md:items-center justify-between gap-6">
+        <div className="space-y-1">
+          <p className="text-lg font-medium tracking-[-0.015em]">{PROFILE.name}</p>
+          <p className="font-mono text-sm text-muted-foreground">
+            © {new Date().getFullYear()} · {PROFILE.location}
+          </p>
+        </div>
+
+        <nav className="flex flex-wrap items-center gap-7 text-sm sm:text-base font-mono uppercase tracking-wider text-muted-foreground">
+          <a href="#projects" className="hover:text-foreground transition-colors">
+            Work
+          </a>
+          <a href="#about" className="hover:text-foreground transition-colors">
+            About
+          </a>
+          <Link to="/graphify" className="hover:text-foreground transition-colors">
+            Graphify
+          </Link>
+          <a href="#contact" className="hover:text-foreground transition-colors">
+            Contact
+          </a>
+        </nav>
+
+        <div className="flex items-center gap-4">
+          {PROFILE.socials.slice(0, 2).map((s) => (
             <a
-              href="https://github.com/sivatejajetti"
+              key={s.label}
+              href={s.href}
               target="_blank"
               rel="noopener noreferrer"
-              className="text-muted-foreground hover:text-primary transition-colors"
-              aria-label="GitHub Profile Link"
+              className="inline-flex items-center gap-1 text-base font-medium text-muted-foreground hover:text-foreground transition-colors"
             >
-              <Github className="w-5 h-5" />
+              <span>{s.label}</span>
+              <ArrowUpRight className="w-4 h-4" />
             </a>
-            <a
-              href="https://linkedin.com/in/teja-jetti-970158353"
-              target="_blank"
-              rel="noopener noreferrer"
-              className="text-muted-foreground hover:text-primary transition-colors"
-              aria-label="LinkedIn Profile Link"
-            >
-              <Linkedin className="w-5 h-5" />
-            </a>
-            <a
-              href="https://instagram.com/t3ja_j"
-              target="_blank"
-              rel="noopener noreferrer"
-              className="text-muted-foreground hover:text-primary transition-colors"
-              aria-label="Instagram Profile Link"
-            >
-              <Instagram className="w-5 h-5" />
-            </a>
-            <a
-              href="mailto:sivatejajetti@gmail.com"
-              className="text-muted-foreground hover:text-primary transition-colors"
-              aria-label="Send Email"
-            >
-              <Mail className="w-5 h-5" />
-            </a>
-          </div>
+          ))}
+          <button
+            type="button"
+            onClick={scrollToTop}
+            className="px-4 py-2 rounded-full border border-border text-sm font-mono uppercase tracking-wider hover:bg-secondary transition-colors"
+          >
+            Top ↑
+          </button>
         </div>
       </div>
     </footer>
