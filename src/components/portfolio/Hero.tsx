@@ -97,7 +97,7 @@ const Hero = () => {
             }}
           />
           <img
-            src="/teja-robot-torn.png?v=3"
+            src="/teja-robot-torn.png?v=4"
             alt=""
             aria-hidden="true"
             data-testid="hero-robot-portrait"
@@ -135,7 +135,7 @@ const Hero = () => {
           }}
         />
         <img
-          src="/teja-robot.jpg?v=3"
+          src="/teja-robot.jpg?v=4"
           alt=""
           aria-hidden="true"
           data-testid="hero-robot-portrait"
