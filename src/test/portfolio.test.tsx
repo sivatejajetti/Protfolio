@@ -48,34 +48,34 @@ describe("Portfolio data & components", () => {
     expect(screen.getByRole("button", { name: /Get in touch/i })).toBeInTheDocument();
   });
 
-  it("flickers robot portrait twice for 0.3s every 5 seconds", () => {
+  it("flickers robot portrait rapidly twice after a 6-second gap", () => {
     vi.useFakeTimers();
     renderWithProviders(<Hero />);
 
     const robots = screen.getAllByTestId("hero-robot-portrait");
     expect(robots[0]).toHaveAttribute("data-active", "false");
 
-    // 5s mark -> Flash 1 ON
+    // 6s gap -> Flash 1 ON (120ms)
     act(() => {
-      vi.advanceTimersByTime(5000);
+      vi.advanceTimersByTime(6000);
     });
     expect(robots[0]).toHaveAttribute("data-active", "true");
 
-    // +300ms -> Flash 1 OFF
+    // +120ms -> Flash 1 OFF
     act(() => {
-      vi.advanceTimersByTime(300);
+      vi.advanceTimersByTime(120);
     });
     expect(robots[0]).toHaveAttribute("data-active", "false");
 
-    // +110ms -> Flash 2 ON
+    // +65ms -> Flash 2 ON (120ms)
     act(() => {
-      vi.advanceTimersByTime(110);
+      vi.advanceTimersByTime(65);
     });
     expect(robots[0]).toHaveAttribute("data-active", "true");
 
-    // +300ms -> Flash 2 OFF
+    // +120ms -> Flash 2 OFF
     act(() => {
-      vi.advanceTimersByTime(300);
+      vi.advanceTimersByTime(120);
     });
     expect(robots[0]).toHaveAttribute("data-active", "false");
   });

@@ -9,9 +9,9 @@ const PORTRAIT_MASK = [
   "linear-gradient(to bottom, transparent 0%, #000 4%, #000 56%, rgba(0,0,0,0.75) 70%, rgba(0,0,0,0.28) 84%, transparent 96%)",
 ].join(", ");
 
-const FLICKER_INTERVAL_MS = 5000;
-const FLICKER_DURATION_MS = 300;
-const FLICKER_GAP_MS = 110;
+const FLICKER_GAP_BETWEEN_BURSTS_MS = 6000;
+const FLICKER_DURATION_MS = 120;
+const FLICKER_PAUSE_MS = 65;
 
 const Hero = () => {
   const { resolvedTheme } = useTheme();
@@ -28,34 +28,43 @@ const Hero = () => {
     }
 
     const timeouts: number[] = [];
+    let cancelled = false;
 
-    const triggerDoubleFlicker = () => {
-      // Flash 1 (0.3s)
-      setIsRobotFlicker(true);
-      timeouts.push(
-        window.setTimeout(() => {
-          setIsRobotFlicker(false);
-        }, FLICKER_DURATION_MS)
-      );
+    const runCycle = () => {
+      const burstId = window.setTimeout(() => {
+        if (cancelled) return;
 
-      // Flash 2 (0.3s after brief gap)
-      const secondStart = FLICKER_DURATION_MS + FLICKER_GAP_MS;
-      timeouts.push(
-        window.setTimeout(() => {
-          setIsRobotFlicker(true);
-        }, secondStart)
-      );
-      timeouts.push(
-        window.setTimeout(() => {
-          setIsRobotFlicker(false);
-        }, secondStart + FLICKER_DURATION_MS)
-      );
+        // Flash 1 (fast 120ms)
+        setIsRobotFlicker(true);
+        timeouts.push(
+          window.setTimeout(() => {
+            setIsRobotFlicker(false);
+          }, FLICKER_DURATION_MS)
+        );
+
+        // Flash 2 (fast 120ms after 65ms gap)
+        const secondStart = FLICKER_DURATION_MS + FLICKER_PAUSE_MS;
+        const burstEnd = secondStart + FLICKER_DURATION_MS;
+        timeouts.push(
+          window.setTimeout(() => {
+            setIsRobotFlicker(true);
+          }, secondStart)
+        );
+        timeouts.push(
+          window.setTimeout(() => {
+            setIsRobotFlicker(false);
+            if (!cancelled) runCycle();
+          }, burstEnd)
+        );
+      }, FLICKER_GAP_BETWEEN_BURSTS_MS);
+
+      timeouts.push(burstId);
     };
 
-    const intervalId = window.setInterval(triggerDoubleFlicker, FLICKER_INTERVAL_MS);
+    runCycle();
 
     return () => {
-      window.clearInterval(intervalId);
+      cancelled = true;
       timeouts.forEach((id) => window.clearTimeout(id));
     };
   }, []);
@@ -80,7 +89,7 @@ const Hero = () => {
               }
             }}
             alt="Portrait of Teja Jetti with torn paper border"
-            className={`relative w-full h-full object-contain select-none pointer-events-none transition-opacity duration-[45ms] ${
+            className={`relative w-full h-full object-contain select-none pointer-events-none ${
               isRobotFlicker ? "opacity-0" : "opacity-100"
             }`}
             style={{
@@ -88,12 +97,12 @@ const Hero = () => {
             }}
           />
           <img
-            src="/teja-robot-torn.png?v=2"
+            src="/teja-robot-torn.png?v=3"
             alt=""
             aria-hidden="true"
             data-testid="hero-robot-portrait"
             data-active={isRobotFlicker ? "true" : "false"}
-            className={`absolute inset-0 w-full h-full object-contain select-none pointer-events-none transition-opacity duration-[45ms] ${
+            className={`absolute inset-0 w-full h-full object-contain select-none pointer-events-none ${
               isRobotFlicker ? "opacity-100 scale-[1.005]" : "opacity-0"
             }`}
             style={{
@@ -115,7 +124,7 @@ const Hero = () => {
         <img
           src="/teja-hero.jpg"
           alt="Portrait of Teja Jetti"
-          className={`relative w-full h-full object-cover object-[50%_10%] select-none pointer-events-none mix-blend-multiply contrast-[1.04] saturate-[0.95] transition-opacity duration-[45ms] ${
+          className={`relative w-full h-full object-cover object-[50%_10%] select-none pointer-events-none mix-blend-multiply contrast-[1.04] saturate-[0.95] ${
             isRobotFlicker ? "opacity-0" : "opacity-100"
           }`}
           style={{
@@ -126,12 +135,12 @@ const Hero = () => {
           }}
         />
         <img
-          src="/teja-robot.jpg"
+          src="/teja-robot.jpg?v=3"
           alt=""
           aria-hidden="true"
           data-testid="hero-robot-portrait"
           data-active={isRobotFlicker ? "true" : "false"}
-          className={`absolute inset-0 w-full h-full object-cover object-[50%_10%] select-none pointer-events-none mix-blend-multiply contrast-[1.06] transition-opacity duration-[45ms] ${
+          className={`absolute inset-0 w-full h-full object-cover object-[50%_10%] select-none pointer-events-none mix-blend-multiply contrast-[1.06] ${
             isRobotFlicker ? "opacity-100 scale-[1.005]" : "opacity-0"
           }`}
           style={{
