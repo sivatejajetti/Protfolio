@@ -20,8 +20,8 @@ const About = () => {
           {/* Right Narrative + Principles Grid */}
           <div className="lg:col-span-8 space-y-14">
             <motion.div
-              initial={{ opacity: 0, y: 18 }}
-              whileInView={{ opacity: 1, y: 0 }}
+              initial={{ y: 18 }}
+              whileInView={{ y: 0 }}
               viewport={{ once: true, margin: "-60px" }}
               transition={{ duration: 0.5 }}
               className="space-y-6 text-xl sm:text-2xl md:text-[26px] text-muted-foreground leading-[1.55]"
@@ -38,8 +38,8 @@ const About = () => {
               {PRINCIPLES.map((item, idx) => (
                 <motion.div
                   key={item.code}
-                  initial={{ opacity: 0, y: 14 }}
-                  whileInView={{ opacity: 1, y: 0 }}
+                  initial={{ y: 14 }}
+                  whileInView={{ y: 0 }}
                   viewport={{ once: true, margin: "-40px" }}
                   transition={{ duration: 0.4, delay: idx * 0.05 }}
                   className="p-8 sm:p-10 border-r border-b border-border bg-card/40 hover:bg-secondary/40 transition-colors space-y-3"

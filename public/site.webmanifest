@@ -1,0 +1,17 @@
+{
+  "name": "Teja Jetti — AI Developer & Full Stack Engineer",
+  "short_name": "Teja Jetti",
+  "description": "Portfolio of Teja Jetti, AI Developer and Full Stack Engineer building intelligent systems, computer vision pipelines, and web applications.",
+  "start_url": "/",
+  "display": "standalone",
+  "background_color": "#F5F5F4",
+  "theme_color": "#0B0B0B",
+  "icons": [
+    {
+      "src": "/favicon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any"
+    }
+  ]
+}

@@ -89,6 +89,11 @@ const Hero = () => {
               }
             }}
             alt="Portrait of Teja Jetti with torn paper border"
+            width={1024}
+            height={1024}
+            loading="eager"
+            decoding="async"
+            fetchpriority="high"
             className={`relative w-full h-full object-contain select-none pointer-events-none ${
               isRobotFlicker ? "opacity-0" : "opacity-100"
             }`}
@@ -102,6 +107,10 @@ const Hero = () => {
             aria-hidden="true"
             data-testid="hero-robot-portrait"
             data-active={isRobotFlicker ? "true" : "false"}
+            width={1024}
+            height={1024}
+            loading="lazy"
+            decoding="async"
             className={`absolute inset-0 w-full h-full object-contain select-none pointer-events-none ${
               isRobotFlicker ? "opacity-100 scale-[1.005]" : "opacity-0"
             }`}
@@ -124,6 +133,11 @@ const Hero = () => {
         <img
           src="/teja-hero.jpg"
           alt="Portrait of Teja Jetti"
+          width={1024}
+          height={1024}
+          loading="eager"
+          decoding="async"
+          fetchpriority="high"
           className={`relative w-full h-full object-cover object-[50%_10%] select-none pointer-events-none mix-blend-multiply contrast-[1.04] saturate-[0.95] ${
             isRobotFlicker ? "opacity-0" : "opacity-100"
           }`}
@@ -140,6 +154,10 @@ const Hero = () => {
           aria-hidden="true"
           data-testid="hero-robot-portrait"
           data-active={isRobotFlicker ? "true" : "false"}
+          width={1024}
+          height={1024}
+          loading="lazy"
+          decoding="async"
           className={`absolute inset-0 w-full h-full object-cover object-[50%_10%] select-none pointer-events-none mix-blend-multiply contrast-[1.06] ${
             isRobotFlicker ? "opacity-100 scale-[1.005]" : "opacity-0"
           }`}
@@ -165,7 +183,7 @@ const Hero = () => {
     >
       {/* Full-Scale Centered Portrait Stage (Desktop) */}
       <motion.div
-        initial={{ opacity: 0, scale: 0.985 }}
+        initial={false}
         animate={{ opacity: 1, scale: 1 }}
         transition={{ duration: 0.85, delay: 0.06, ease: [0.22, 1, 0.36, 1] }}
         className="hidden lg:flex pointer-events-none absolute inset-0 items-center justify-center z-10 overflow-hidden"
@@ -178,7 +196,7 @@ const Hero = () => {
         <div className="w-full grid grid-cols-1 lg:grid-cols-12 items-center gap-6 lg:gap-4">
           {/* Left: Oversized Display Name */}
           <motion.div
-            initial={{ opacity: 0, y: 24 }}
+            initial={false}
             animate={{ opacity: 1, y: 0 }}
             transition={{ duration: 0.7, ease: [0.22, 1, 0.36, 1] }}
             className="lg:col-span-5 pt-2 lg:pt-0"
@@ -187,12 +205,13 @@ const Hero = () => {
               {PROFILE.firstName}
               <br />
               {PROFILE.lastName}
+              <span className="sr-only">{` — ${PROFILE.role}`}</span>
             </h1>
           </motion.div>
 
           {/* Mobile / Tablet Portrait */}
           <motion.div
-            initial={{ opacity: 0, scale: 0.985 }}
+            initial={false}
             animate={{ opacity: 1, scale: 1 }}
             transition={{ duration: 0.85, delay: 0.08, ease: [0.22, 1, 0.36, 1] }}
             className="lg:hidden flex justify-center items-center relative my-[-1rem]"
@@ -205,7 +224,7 @@ const Hero = () => {
 
           {/* Right: Editorial Bio Statement */}
           <motion.div
-            initial={{ opacity: 0, y: 18 }}
+            initial={false}
             animate={{ opacity: 1, y: 0 }}
             transition={{ duration: 0.7, delay: 0.16, ease: [0.22, 1, 0.36, 1] }}
             className="lg:col-span-4 flex lg:justify-end"
@@ -215,16 +234,19 @@ const Hero = () => {
                 {PROFILE.tagline}
               </p>
 
-              <button
-                type="button"
-                onClick={() => scrollTo("projects")}
+              <a
+                href="#projects"
+                onClick={(e) => {
+                  e.preventDefault();
+                  scrollTo("projects");
+                }}
                 className="group inline-flex items-center gap-2.5 text-sm sm:text-base font-mono uppercase tracking-[0.14em] text-muted-foreground hover:text-foreground transition-colors"
               >
                 <span>Explore Selected Work</span>
                 <span className="inline-block group-hover:translate-y-0.5 transition-transform">
                   ↓
                 </span>
-              </button>
+              </a>
             </div>
           </motion.div>
         </div>
@@ -232,7 +254,7 @@ const Hero = () => {
 
       {/* Bottom Editorial Strip (Disciplines + CTA Pills) */}
       <motion.div
-        initial={{ opacity: 0, y: 12 }}
+        initial={false}
         animate={{ opacity: 1, y: 0 }}
         transition={{ duration: 0.6, delay: 0.24, ease: [0.22, 1, 0.36, 1] }}
         className="editorial-container w-full pt-4 relative z-20"

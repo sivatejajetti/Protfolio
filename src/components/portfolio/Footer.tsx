@@ -12,22 +12,28 @@ const Footer = () => {
       <div className="editorial-container flex flex-col md:flex-row items-start md:items-center justify-between gap-6">
         <div className="space-y-1">
           <p className="text-lg font-medium tracking-[-0.015em]">{PROFILE.name}</p>
-          <p className="font-mono text-sm text-muted-foreground">
+          <p className="font-mono text-sm text-muted-foreground" suppressHydrationWarning>
             © {new Date().getFullYear()} · {PROFILE.location}
           </p>
         </div>
 
-        <nav className="flex flex-wrap items-center gap-7 text-sm sm:text-base font-mono uppercase tracking-wider text-muted-foreground">
-          <a href="#projects" className="hover:text-foreground transition-colors">
+        <nav
+          aria-label="Footer navigation"
+          className="flex flex-wrap items-center gap-6 sm:gap-7 text-sm sm:text-base font-mono uppercase tracking-wider text-muted-foreground"
+        >
+          <a href="/#projects" className="hover:text-foreground transition-colors">
             Work
           </a>
-          <a href="#about" className="hover:text-foreground transition-colors">
+          <a href="/#about" className="hover:text-foreground transition-colors">
             About
           </a>
           <Link to="/graphify" className="hover:text-foreground transition-colors">
             Graphify
           </Link>
-          <a href="#contact" className="hover:text-foreground transition-colors">
+          <Link to="/resume" className="hover:text-foreground transition-colors">
+            Resume
+          </Link>
+          <a href="/#contact" className="hover:text-foreground transition-colors">
             Contact
           </a>
         </nav>

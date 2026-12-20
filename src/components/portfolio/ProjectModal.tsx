@@ -26,7 +26,10 @@ const ProjectModal = ({ project, isOpen, onOpenChange }: ProjectModalProps) => {
             <div className="overflow-hidden rounded-xl border border-border aspect-[4/3.6] bg-background">
               <img
                 src={project.image}
-                alt={project.title}
+                alt={`${project.title} — ${project.subtitle} screenshot`}
+                width={1024}
+                height={1024}
+                decoding="async"
                 className="object-cover w-full h-full"
               />
             </div>
@@ -80,7 +83,7 @@ const ProjectModal = ({ project, isOpen, onOpenChange }: ProjectModalProps) => {
 
               {/* Engineering Highlights */}
               <div className="space-y-3">
-                <h4 className="editorial-kicker">Key Engineering Highlights</h4>
+                <h3 className="editorial-kicker">Key Engineering Highlights</h3>
                 <ul className="space-y-2.5">
                   {project.highlights.map((item) => (
                     <li
@@ -96,7 +99,7 @@ const ProjectModal = ({ project, isOpen, onOpenChange }: ProjectModalProps) => {
 
               {/* Stack */}
               <div className="space-y-3">
-                <h4 className="editorial-kicker">Stack</h4>
+                <h3 className="editorial-kicker">Stack</h3>
                 <div className="flex flex-wrap gap-2">
                   {project.tech.map((tech) => (
                     <span

@@ -269,9 +269,14 @@ const Graphify: React.FC = () => {
   const [githubCommits, setGithubCommits] = useState<string>("840+");
   const [realCommitsMap, setRealCommitsMap] = useState<Record<string, number>>({});
   const [feedState, setFeedState] = useState<"loading" | "live" | "fallback">("loading");
+  const [mounted, setMounted] = useState(false);
 
   const { resolvedTheme } = useTheme();
-  const isDark = resolvedTheme === "dark";
+  const isDark = mounted && resolvedTheme === "dark";
+
+  useEffect(() => {
+    setMounted(true);
+  }, []);
 
   useEffect(() => {
     let active = true;
@@ -392,20 +397,28 @@ const Graphify: React.FC = () => {
   const contributionGrid = useMemo(() => {
     const seed = heatmapType === "commits" ? 7 : 4;
     const grid: { commits: number; date: string; level: number }[] = [];
-    const cutoffDate = new Date();
-    cutoffDate.setDate(cutoffDate.getDate() - 90);
+    const cutoffDate = mounted ? new Date() : null;
+    if (cutoffDate) {
+      cutoffDate.setDate(cutoffDate.getDate() - 90);
+    }
 
     for (let i = 0; i < 182; i++) {
-      const date = new Date();
-      date.setDate(date.getDate() - (182 - i));
-      const dateString = date.toLocaleDateString("en-US", {
-        month: "short",
-        day: "numeric",
-        year: "numeric",
-      });
-
+      let dateString = `Day ${i + 1}`;
       let commits = 0;
-      if (feedState === "live" && date >= cutoffDate) {
+      let isWithinLiveWindow = false;
+
+      if (mounted && cutoffDate) {
+        const date = new Date();
+        date.setDate(date.getDate() - (182 - i));
+        dateString = date.toLocaleDateString("en-US", {
+          month: "short",
+          day: "numeric",
+          year: "numeric",
+        });
+        isWithinLiveWindow = feedState === "live" && date >= cutoffDate;
+      }
+
+      if (isWithinLiveWindow) {
         commits = realCommitsMap[dateString] || 0;
       } else {
         const hash = Math.sin(i * 12.3) * Math.cos(i * 7.9);
@@ -424,7 +437,7 @@ const Graphify: React.FC = () => {
       grid.push({ commits, date: dateString, level });
     }
     return grid;
-  }, [heatmapType, feedState, realCommitsMap]);
+  }, [heatmapType, feedState, realCommitsMap, mounted]);
 
   const heatmapCellClass = (level: number) => {
     if (level === 0) return "bg-secondary/70 border border-border/60";
@@ -555,7 +568,7 @@ const Graphify: React.FC = () => {
             <div className="lg:col-span-8 editorial-surface rounded-2xl p-5 sm:p-6 flex flex-col min-h-[500px]">
               <div className="flex flex-wrap items-center justify-between gap-4 border-b border-border pb-4 mb-4">
                 <div>
-                  <p className="editorial-kicker">Dependency Graph</p>
+                  <h2 className="editorial-kicker">Dependency Graph</h2>
                   <p className="text-xs text-muted-foreground mt-1">
                     Projects linked to underlying engineering layers
                   </p>
@@ -577,7 +590,10 @@ const Graphify: React.FC = () => {
                   className="w-full h-full absolute inset-0 select-none"
                   viewBox="0 0 700 505"
                   preserveAspectRatio="xMidYMid meet"
+                  role="img"
+                  aria-label="Architecture dependency graph connecting VitalMe, Mr.Cypher, College360, Farm Direct, and Portfolio to React, Node.js, MongoDB, AI, and Security layers"
                 >
+                  <title>Project and Capability Dependency Graph</title>
                   {animatedLinks.map((link, idx) => {
                     const active = isEdgeActive(link.sourceId, link.targetId);
                     const hovering = hoveredNodeId !== null;
@@ -679,7 +695,7 @@ const Graphify: React.FC = () => {
             <div className="lg:col-span-4 editorial-surface rounded-2xl p-6 flex flex-col justify-between gap-6">
               <div className="space-y-5">
                 <div className="flex items-center justify-between border-b border-border pb-4">
-                  <span className="editorial-kicker">Node Inspector</span>
+                  <h2 className="editorial-kicker">Node Inspector</h2>
                   <span className="font-mono text-[10px] uppercase tracking-wider px-2.5 py-0.5 rounded-full border border-border">
                     {selectedNode.type}
                   </span>
@@ -690,9 +706,9 @@ const Graphify: React.FC = () => {
                     <selectedNode.icon className="w-5 h-5" />
                   </div>
                   <div>
-                    <h2 className="text-2xl font-semibold tracking-[-0.025em]">
+                    <h3 className="text-2xl font-semibold tracking-[-0.025em]">
                       {selectedNode.label}
-                    </h2>
+                    </h3>
                     {selectedNode.category && (
                       <p className="font-mono text-xs text-muted-foreground mt-0.5">
                         {selectedNode.category}
@@ -777,7 +793,7 @@ const Graphify: React.FC = () => {
           <div className="editorial-surface rounded-2xl p-6 space-y-5">
             <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 border-b border-border pb-4">
               <div>
-                <p className="editorial-kicker">Contribution Matrix</p>
+                <h2 className="editorial-kicker">Contribution Matrix</h2>
                 <p className="text-xs text-muted-foreground mt-1">
                   26-week coding cadence ({feedState === "live" ? "recent 90d synced via GitHub Events" : "deterministic simulation"})
                 </p>
@@ -857,7 +873,7 @@ const Graphify: React.FC = () => {
             <div className="editorial-surface rounded-2xl p-6 space-y-5">
               <div className="border-b border-border pb-4 flex items-center justify-between">
                 <div>
-                  <p className="editorial-kicker">Weekly Cadence</p>
+                  <h2 className="editorial-kicker">Weekly Cadence</h2>
                   <p className="text-xs text-muted-foreground mt-1">
                     Average build vs. AI research hours
                   </p>
@@ -866,63 +882,67 @@ const Graphify: React.FC = () => {
               </div>
 
               <div className="h-[260px]">
-                <ResponsiveContainer width="100%" height="100%">
-                  <AreaChart
-                    data={WEEKLY_FLOW_DATA}
-                    margin={{ top: 10, right: 10, left: -24, bottom: 0 }}
-                  >
-                    <defs>
-                      <linearGradient id="edBuild" x1="0" y1="0" x2="0" y2="1">
-                        <stop offset="5%" stopColor={chartStroke} stopOpacity={0.22} />
-                        <stop offset="95%" stopColor={chartStroke} stopOpacity={0} />
-                      </linearGradient>
-                      <linearGradient id="edResearch" x1="0" y1="0" x2="0" y2="1">
-                        <stop offset="5%" stopColor={chartAccent} stopOpacity={0.28} />
-                        <stop offset="95%" stopColor={chartAccent} stopOpacity={0} />
-                      </linearGradient>
-                    </defs>
-                    <XAxis
-                      dataKey="day"
-                      stroke="#888888"
-                      fontSize={11}
-                      tickLine={false}
-                      axisLine={false}
-                    />
-                    <YAxis
-                      stroke="#888888"
-                      fontSize={11}
-                      tickLine={false}
-                      axisLine={false}
-                      unit="h"
-                    />
-                    <RechartsTooltip contentStyle={tooltipStyle} />
-                    <Area
-                      type="monotone"
-                      dataKey="build"
-                      name="Full Stack Build"
-                      stroke={chartStroke}
-                      fillOpacity={1}
-                      fill="url(#edBuild)"
-                      strokeWidth={2}
-                    />
-                    <Area
-                      type="monotone"
-                      dataKey="research"
-                      name="AI & Vision"
-                      stroke={chartAccent}
-                      fillOpacity={1}
-                      fill="url(#edResearch)"
-                      strokeWidth={2}
-                    />
-                  </AreaChart>
-                </ResponsiveContainer>
+                {mounted ? (
+                  <ResponsiveContainer width="100%" height="100%">
+                    <AreaChart
+                      data={WEEKLY_FLOW_DATA}
+                      margin={{ top: 10, right: 10, left: -24, bottom: 0 }}
+                    >
+                      <defs>
+                        <linearGradient id="edBuild" x1="0" y1="0" x2="0" y2="1">
+                          <stop offset="5%" stopColor={chartStroke} stopOpacity={0.22} />
+                          <stop offset="95%" stopColor={chartStroke} stopOpacity={0} />
+                        </linearGradient>
+                        <linearGradient id="edResearch" x1="0" y1="0" x2="0" y2="1">
+                          <stop offset="5%" stopColor={chartAccent} stopOpacity={0.28} />
+                          <stop offset="95%" stopColor={chartAccent} stopOpacity={0} />
+                        </linearGradient>
+                      </defs>
+                      <XAxis
+                        dataKey="day"
+                        stroke="#888888"
+                        fontSize={11}
+                        tickLine={false}
+                        axisLine={false}
+                      />
+                      <YAxis
+                        stroke="#888888"
+                        fontSize={11}
+                        tickLine={false}
+                        axisLine={false}
+                        unit="h"
+                      />
+                      <RechartsTooltip contentStyle={tooltipStyle} />
+                      <Area
+                        type="monotone"
+                        dataKey="build"
+                        name="Full Stack Build"
+                        stroke={chartStroke}
+                        fillOpacity={1}
+                        fill="url(#edBuild)"
+                        strokeWidth={2}
+                      />
+                      <Area
+                        type="monotone"
+                        dataKey="research"
+                        name="AI & Vision"
+                        stroke={chartAccent}
+                        fillOpacity={1}
+                        fill="url(#edResearch)"
+                        strokeWidth={2}
+                      />
+                    </AreaChart>
+                  </ResponsiveContainer>
+                ) : (
+                  <div className="h-full w-full" aria-hidden="true" />
+                )}
               </div>
             </div>
 
             <div className="editorial-surface rounded-2xl p-6 space-y-5">
               <div className="border-b border-border pb-4 flex items-center justify-between">
                 <div>
-                  <p className="editorial-kicker">Stack Distribution</p>
+                  <h2 className="editorial-kicker">Stack Distribution</h2>
                   <p className="text-xs text-muted-foreground mt-1">
                     Estimated weight across primary engineering domains
                   </p>
@@ -931,39 +951,43 @@ const Graphify: React.FC = () => {
               </div>
 
               <div className="h-[260px]">
-                <ResponsiveContainer width="100%" height="100%">
-                  <PieChart>
-                    <Pie
-                      data={TECH_PIE_DATA}
-                      cx="50%"
-                      cy="48%"
-                      innerRadius={62}
-                      outerRadius={86}
-                      paddingAngle={3}
-                      dataKey="value"
-                    >
-                      {TECH_PIE_DATA.map((entry, idx) => (
-                        <Cell
-                          key={entry.name}
-                          fill={isDark ? entry.darkColor : entry.color}
-                          stroke="transparent"
-                        />
-                      ))}
-                    </Pie>
-                    <RechartsTooltip contentStyle={tooltipStyle} />
-                    <Legend
-                      verticalAlign="bottom"
-                      height={36}
-                      iconType="circle"
-                      iconSize={8}
-                      formatter={(val) => (
-                        <span className="text-[11px] font-mono text-muted-foreground">
-                          {val}
-                        </span>
-                      )}
-                    />
-                  </PieChart>
-                </ResponsiveContainer>
+                {mounted ? (
+                  <ResponsiveContainer width="100%" height="100%">
+                    <PieChart>
+                      <Pie
+                        data={TECH_PIE_DATA}
+                        cx="50%"
+                        cy="48%"
+                        innerRadius={62}
+                        outerRadius={86}
+                        paddingAngle={3}
+                        dataKey="value"
+                      >
+                        {TECH_PIE_DATA.map((entry, idx) => (
+                          <Cell
+                            key={entry.name}
+                            fill={isDark ? entry.darkColor : entry.color}
+                            stroke="transparent"
+                          />
+                        ))}
+                      </Pie>
+                      <RechartsTooltip contentStyle={tooltipStyle} />
+                      <Legend
+                        verticalAlign="bottom"
+                        height={36}
+                        iconType="circle"
+                        iconSize={8}
+                        formatter={(val) => (
+                          <span className="text-[11px] font-mono text-muted-foreground">
+                            {val}
+                          </span>
+                        )}
+                      />
+                    </PieChart>
+                  </ResponsiveContainer>
+                ) : (
+                  <div className="h-full w-full" aria-hidden="true" />
+                )}
               </div>
             </div>
           </div>

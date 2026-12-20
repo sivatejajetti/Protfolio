@@ -1,5 +1,16 @@
-import { createRoot } from "react-dom/client";
-import App from "./App.tsx";
+import { createRoot, hydrateRoot } from "react-dom/client";
+import App, { preloadRoute } from "./App.tsx";
 import "./index.css";
 
-createRoot(document.getElementById("root")!).render(<App />);
+const rootElement = document.getElementById("root")!;
+
+async function mount() {
+  if (rootElement.hasChildNodes()) {
+    await preloadRoute(window.location.pathname);
+    hydrateRoot(rootElement, <App />);
+  } else {
+    createRoot(rootElement).render(<App />);
+  }
+}
+
+void mount();

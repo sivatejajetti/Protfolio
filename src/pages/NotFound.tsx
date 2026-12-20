@@ -10,7 +10,7 @@ const NotFound = () => {
   }, [location.pathname]);
 
   return (
-    <div className="min-h-screen bg-background text-foreground flex items-center justify-center px-6">
+    <main className="min-h-screen bg-background text-foreground flex items-center justify-center px-6">
       <div className="max-w-md w-full text-center space-y-6">
         <p className="editorial-kicker">Error 404</p>
         <h1 className="text-6xl font-semibold tracking-[-0.04em]">Not found.</h1>
@@ -18,7 +18,7 @@ const NotFound = () => {
           The page <span className="font-mono text-foreground">{location.pathname}</span> does not
           exist or has been moved.
         </p>
-        <div className="pt-2">
+        <div className="pt-2 flex flex-wrap items-center justify-center gap-3">
           <Link
             to="/"
             className="inline-flex items-center gap-2 px-5 py-2.5 rounded-full bg-primary text-primary-foreground text-sm font-medium hover:opacity-85 transition-opacity"
@@ -26,9 +26,21 @@ const NotFound = () => {
             <ArrowLeft className="w-4 h-4" />
             <span>Return Home</span>
           </Link>
+          <Link
+            to="/graphify"
+            className="inline-flex items-center px-4 py-2.5 rounded-full border border-border text-sm font-medium hover:bg-secondary transition-colors"
+          >
+            Graphify
+          </Link>
+          <Link
+            to="/resume"
+            className="inline-flex items-center px-4 py-2.5 rounded-full border border-border text-sm font-medium hover:bg-secondary transition-colors"
+          >
+            Resume
+          </Link>
         </div>
       </div>
-    </div>
+    </main>
   );
 };
 

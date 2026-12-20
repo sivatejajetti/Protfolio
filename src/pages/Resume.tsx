@@ -1,6 +1,6 @@
 import React from "react";
 import { Link } from "react-router-dom";
-import { ArrowLeft, Printer, Mail, Github, Linkedin, MapPin } from "lucide-react";
+import { ArrowLeft, Printer, Download, Mail, Github, Linkedin, MapPin } from "lucide-react";
 import {
   PROFILE,
   PROJECTS,
@@ -40,7 +40,7 @@ const Resume: React.FC = () => {
 
       <div className="max-w-4xl mx-auto space-y-8">
         {/* Top Action Bar */}
-        <div className="flex items-center justify-between border-b border-border pb-5 no-print">
+        <header className="flex flex-wrap items-center justify-between gap-4 border-b border-border pb-5 no-print">
           <Link
             to="/"
             className="inline-flex items-center gap-2 font-mono text-xs uppercase tracking-wider text-muted-foreground hover:text-foreground transition-colors"
@@ -49,18 +49,28 @@ const Resume: React.FC = () => {
             <span>Back to Portfolio</span>
           </Link>
 
-          <button
-            type="button"
-            onClick={handlePrint}
-            className="inline-flex items-center gap-2 px-5 py-2.5 rounded-full bg-primary text-primary-foreground text-xs font-medium hover:opacity-85 transition-opacity"
-          >
-            <Printer className="w-4 h-4" />
-            <span>Print / Save PDF</span>
-          </button>
-        </div>
+          <div className="flex items-center gap-3">
+            <a
+              href="/resume.pdf"
+              download="Teja_Jetti_Software_Dev_Intern_Resume.pdf"
+              className="inline-flex items-center gap-2 px-4 py-2.5 rounded-full border border-border bg-card text-xs font-medium hover:bg-secondary transition-colors"
+            >
+              <Download className="w-4 h-4" />
+              <span>Download PDF</span>
+            </a>
+            <button
+              type="button"
+              onClick={handlePrint}
+              className="inline-flex items-center gap-2 px-5 py-2.5 rounded-full bg-primary text-primary-foreground text-xs font-medium hover:opacity-85 transition-opacity"
+            >
+              <Printer className="w-4 h-4" />
+              <span>Print / Save PDF</span>
+            </button>
+          </div>
+        </header>
 
         {/* Printable Sheet */}
-        <div className="editorial-surface rounded-2xl p-8 md:p-12 print-sheet space-y-8">
+        <main className="editorial-surface rounded-2xl p-8 md:p-12 print-sheet space-y-8">
           {/* Header */}
           <div className="flex flex-col md:flex-row md:items-end justify-between gap-6 border-b border-border pb-6">
             <div>
@@ -168,9 +178,9 @@ const Resume: React.FC = () => {
                     </h3>
                     <p className="text-xs text-muted-foreground">{item.description}</p>
                   </div>
-                  <span className="font-mono text-[11px] text-muted-foreground shrink-0">
+                  <time className="font-mono text-[11px] text-muted-foreground shrink-0">
                     {item.period}
-                  </span>
+                  </time>
                 </div>
               ))}
             </div>
@@ -186,14 +196,14 @@ const Resume: React.FC = () => {
                     <h3 className="font-semibold text-sm">{edu.degree}</h3>
                     <p className="text-xs text-muted-foreground">{edu.institution}</p>
                   </div>
-                  <span className="font-mono text-[11px] text-muted-foreground shrink-0">
+                  <time className="font-mono text-[11px] text-muted-foreground shrink-0">
                     {edu.period}
-                  </span>
+                  </time>
                 </div>
               ))}
             </div>
           </section>
-        </div>
+        </main>
       </div>
     </div>
   );

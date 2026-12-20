@@ -11,7 +11,16 @@ const MENU_LINKS = [
   { index: "03", label: "Capabilities", target: "#skills", isRoute: false },
   { index: "04", label: "Experience", target: "#experience", isRoute: false },
   { index: "05", label: "Graphify", target: "/graphify", isRoute: true },
-  { index: "06", label: "Contact", target: "#contact", isRoute: false },
+  { index: "06", label: "Resume", target: "/resume", isRoute: true },
+  { index: "07", label: "Contact", target: "#contact", isRoute: false },
+];
+
+const HEADER_NAV_LINKS = [
+  { label: "Work", target: "#projects", isRoute: false },
+  { label: "About", target: "#about", isRoute: false },
+  { label: "Graphify", target: "/graphify", isRoute: true },
+  { label: "Resume", target: "/resume", isRoute: true },
+  { label: "Contact", target: "#contact", isRoute: false },
 ];
 
 const Navbar = () => {
@@ -71,17 +80,21 @@ const Navbar = () => {
     };
   }, [isMenuOpen]);
 
-  const handleLinkClick = (item: (typeof MENU_LINKS)[number]) => {
+  const handleLinkClick = (
+    e: React.MouseEvent<HTMLAnchorElement>,
+    item: { target: string; isRoute: boolean }
+  ) => {
     setIsMenuOpen(false);
     if (item.isRoute) {
-      navigate(item.target);
       return;
     }
 
     if (isHome) {
+      e.preventDefault();
       const el = document.querySelector(item.target);
       el?.scrollIntoView({ behavior: "smooth" });
     } else {
+      e.preventDefault();
       navigate(`/${item.target}`);
     }
   };
@@ -113,10 +126,37 @@ const Navbar = () => {
           {/* Left Identity */}
           <Link
             to="/"
-            className="text-lg sm:text-xl md:text-2xl font-semibold tracking-[-0.025em] text-foreground hover:opacity-70 transition-opacity"
+            className="text-lg sm:text-xl md:text-2xl font-semibold tracking-[-0.025em] text-foreground hover:opacity-70 transition-opacity shrink-0"
           >
             {PROFILE.name}
           </Link>
+
+          {/* Subtle Desktop Navigation for Crawlability & Quick Jump */}
+          <nav
+            aria-label="Primary navigation"
+            className="hidden lg:flex items-center gap-6 text-xs font-mono uppercase tracking-[0.14em] text-muted-foreground"
+          >
+            {HEADER_NAV_LINKS.map((item) =>
+              item.isRoute ? (
+                <Link
+                  key={item.label}
+                  to={item.target}
+                  className="hover:text-foreground transition-colors"
+                >
+                  {item.label}
+                </Link>
+              ) : (
+                <a
+                  key={item.label}
+                  href={`/${item.target}`}
+                  onClick={(e) => handleLinkClick(e, item)}
+                  className="hover:text-foreground transition-colors"
+                >
+                  {item.label}
+                </a>
+              )
+            )}
+          </nav>
 
           {/* Right Utilities + Menu Pill */}
           <div className="flex items-center gap-3.5 sm:gap-7">
@@ -208,27 +248,48 @@ const Navbar = () => {
             {/* Index Links */}
             <div className="editorial-container w-full my-auto py-8">
               <div className="grid lg:grid-cols-12 gap-12 items-end">
-                <nav className="lg:col-span-8 flex flex-col divide-y divide-border/70 border-y border-border/70">
+                <nav aria-label="Full navigation index" className="lg:col-span-8 flex flex-col divide-y divide-border/70 border-y border-border/70">
                   {MENU_LINKS.map((item, idx) => (
-                    <motion.button
+                    <motion.div
                       key={item.label}
-                      type="button"
                       initial={{ opacity: 0, y: 16 }}
                       animate={{ opacity: 1, y: 0 }}
                       transition={{ duration: 0.3, delay: idx * 0.04 }}
-                      onClick={() => handleLinkClick(item)}
-                      className="group flex items-baseline justify-between py-4 sm:py-5 text-left transition-colors"
                     >
-                      <div className="flex items-baseline gap-6 sm:gap-10">
-                        <span className="font-mono text-base text-muted-foreground">
-                          {item.index}
-                        </span>
-                        <span className="text-5xl sm:text-6xl md:text-7xl font-semibold tracking-[-0.04em] group-hover:translate-x-2 transition-transform duration-300">
-                          {item.label}
-                        </span>
-                      </div>
-                      <ArrowUpRight className="w-7 h-7 sm:w-8 sm:h-8 text-muted-foreground group-hover:text-foreground group-hover:translate-x-0.5 group-hover:-translate-y-0.5 transition-all" />
-                    </motion.button>
+                      {item.isRoute ? (
+                        <Link
+                          to={item.target}
+                          onClick={() => setIsMenuOpen(false)}
+                          className="group flex items-baseline justify-between py-4 sm:py-5 text-left transition-colors"
+                        >
+                          <div className="flex items-baseline gap-6 sm:gap-10">
+                            <span className="font-mono text-base text-muted-foreground">
+                              {item.index}
+                            </span>
+                            <span className="text-5xl sm:text-6xl md:text-7xl font-semibold tracking-[-0.04em] group-hover:translate-x-2 transition-transform duration-300">
+                              {item.label}
+                            </span>
+                          </div>
+                          <ArrowUpRight className="w-7 h-7 sm:w-8 sm:h-8 text-muted-foreground group-hover:text-foreground group-hover:translate-x-0.5 group-hover:-translate-y-0.5 transition-all" />
+                        </Link>
+                      ) : (
+                        <a
+                          href={`/${item.target}`}
+                          onClick={(e) => handleLinkClick(e, item)}
+                          className="group flex items-baseline justify-between py-4 sm:py-5 text-left transition-colors"
+                        >
+                          <div className="flex items-baseline gap-6 sm:gap-10">
+                            <span className="font-mono text-base text-muted-foreground">
+                              {item.index}
+                            </span>
+                            <span className="text-5xl sm:text-6xl md:text-7xl font-semibold tracking-[-0.04em] group-hover:translate-x-2 transition-transform duration-300">
+                              {item.label}
+                            </span>
+                          </div>
+                          <ArrowUpRight className="w-7 h-7 sm:w-8 sm:h-8 text-muted-foreground group-hover:text-foreground group-hover:translate-x-0.5 group-hover:-translate-y-0.5 transition-all" />
+                        </a>
+                      )}
+                    </motion.div>
                   ))}
                 </nav>
 
@@ -281,7 +342,7 @@ const Navbar = () => {
             {/* Bottom Strip inside Overlay */}
             <div className="editorial-container w-full flex flex-wrap items-center justify-between gap-4 text-sm sm:text-base text-muted-foreground font-mono">
               <span>{PROFILE.location} · {localTime} IST</span>
-              <span>© {new Date().getFullYear()} {PROFILE.name}</span>
+              <span suppressHydrationWarning>© {new Date().getFullYear()} {PROFILE.name}</span>
             </div>
           </motion.div>
         )}

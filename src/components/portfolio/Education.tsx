@@ -15,18 +15,18 @@ const Education = () => {
 
           <div className="lg:col-span-8 border-t border-border">
             {EDUCATION.map((item, index) => (
-              <motion.div
+              <motion.article
                 key={item.degree}
-                initial={{ opacity: 0, y: 14 }}
-                whileInView={{ opacity: 1, y: 0 }}
+                initial={{ y: 14 }}
+                whileInView={{ y: 0 }}
                 viewport={{ once: true, margin: "-50px" }}
                 transition={{ duration: 0.4, delay: index * 0.05 }}
                 className="grid grid-cols-1 sm:grid-cols-12 gap-4 sm:gap-6 py-9 sm:py-10 border-b border-border items-start"
               >
                 <div className="sm:col-span-3 flex sm:flex-col items-center sm:items-start justify-between gap-2.5">
-                  <span className="font-mono text-sm sm:text-base text-muted-foreground tabular-nums">
+                  <time className="font-mono text-sm sm:text-base text-muted-foreground tabular-nums">
                     {item.period}
-                  </span>
+                  </time>
                   {item.current && (
                     <span className="inline-flex items-center gap-2 font-mono text-xs sm:text-sm uppercase tracking-wider px-3.5 py-1 rounded-full bg-primary text-primary-foreground">
                       <span className="w-2 h-2 rounded-full bg-emerald-400 animate-pulse" />
@@ -46,7 +46,7 @@ const Education = () => {
                     {item.description}
                   </p>
                 </div>
-              </motion.div>
+              </motion.article>
             ))}
           </div>
         </div>

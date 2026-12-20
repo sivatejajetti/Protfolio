@@ -30,8 +30,8 @@ const Skills = () => {
           {SKILL_GROUPS.map((group, idx) => (
             <motion.div
               key={group.index}
-              initial={{ opacity: 0, y: 14 }}
-              whileInView={{ opacity: 1, y: 0 }}
+              initial={{ y: 14 }}
+              whileInView={{ y: 0 }}
               viewport={{ once: true, margin: "-50px" }}
               transition={{ duration: 0.45, delay: idx * 0.05 }}
               className="grid grid-cols-1 lg:grid-cols-12 gap-6 lg:gap-8 py-10 sm:py-12 border-b border-border items-start"

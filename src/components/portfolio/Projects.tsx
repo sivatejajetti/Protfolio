@@ -48,20 +48,12 @@ const Projects = () => {
               return (
                 <motion.article
                   key={project.id}
-                  initial={{ opacity: 0, y: 18 }}
-                  whileInView={{ opacity: 1, y: 0 }}
+                  initial={{ y: 18 }}
+                  whileInView={{ y: 0 }}
                   viewport={{ once: true, margin: "-60px" }}
                   transition={{ duration: 0.45, delay: index * 0.06 }}
                   onMouseEnter={() => setHoveredProject(project)}
                   onClick={() => openModal(project)}
-                  role="button"
-                  tabIndex={0}
-                  onKeyDown={(e) => {
-                    if (e.key === "Enter" || e.key === " ") {
-                      e.preventDefault();
-                      openModal(project);
-                    }
-                  }}
                   className="group border-b border-border py-9 sm:py-11 cursor-pointer transition-colors hover:bg-secondary/40 -mx-3 sm:-mx-4 px-3 sm:px-4 rounded-xl"
                 >
                   <div className="flex flex-col sm:flex-row sm:items-start justify-between gap-4">
@@ -73,7 +65,17 @@ const Projects = () => {
                       <div className="space-y-2.5">
                         <div className="flex flex-wrap items-center gap-3">
                           <h3 className="text-4xl sm:text-5xl font-semibold tracking-[-0.03em] group-hover:translate-x-1 transition-transform duration-300">
-                            {project.title}
+                            <button
+                              type="button"
+                              onClick={(e) => {
+                                e.stopPropagation();
+                                openModal(project);
+                              }}
+                              aria-label={`Open ${project.title} case study`}
+                              className="text-left focus:outline-none focus-visible:underline"
+                            >
+                              {project.title}
+                            </button>
                           </h3>
                           <span className="font-mono text-xs sm:text-sm uppercase tracking-wider px-3.5 py-1 rounded-full border border-border text-muted-foreground">
                             {project.category}
@@ -139,8 +141,11 @@ const Projects = () => {
                     <div className="lg:hidden overflow-hidden rounded-xl border border-border aspect-[16/10] bg-secondary">
                       <img
                         src={project.image}
-                        alt={`${project.title} preview`}
+                        alt={`${project.title} — ${project.subtitle} preview`}
+                        width={1024}
+                        height={1024}
                         loading="lazy"
+                        decoding="async"
                         className="w-full h-full object-cover"
                       />
                     </div>
@@ -161,11 +166,14 @@ const Projects = () => {
               </div>
 
               <div className="relative aspect-[4/3.6] rounded-xl overflow-hidden bg-secondary border border-border/70">
-                <AnimatePresence mode="wait">
+                <AnimatePresence mode="wait" initial={false}>
                   <motion.img
                     key={(hoveredProject || PROJECTS[0]).id}
                     src={(hoveredProject || PROJECTS[0]).image}
-                    alt={(hoveredProject || PROJECTS[0]).title}
+                    alt={`${(hoveredProject || PROJECTS[0]).title} — ${(hoveredProject || PROJECTS[0]).subtitle} interface`}
+                    width={1024}
+                    height={1024}
+                    decoding="async"
                     initial={{ opacity: 0.4, scale: 1.03 }}
                     animate={{ opacity: 1, scale: 1 }}
                     exit={{ opacity: 0.4 }}
