@@ -29,4 +29,4 @@ npm run build
 npm test
 ```
 
-Live site: https://tejajetti.vercel.app/
+Live site: https://tejajetti.me/

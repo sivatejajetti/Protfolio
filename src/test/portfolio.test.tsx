@@ -132,7 +132,8 @@ describe("SEO metadata & structured data", () => {
     const homeHtml = buildSeoHeadHtml(home);
     expect(homeHtml).toContain('name="twitter:card"');
     expect(homeHtml).not.toContain('property="twitter:card"');
-    expect(homeHtml).toContain('rel="canonical" href="https://tejajetti.vercel.app/"');
+    expect(SITE_URL).toBe("https://tejajetti.me");
+    expect(homeHtml).toContain('rel="canonical" href="https://tejajetti.me/"');
     expect(homeHtml).toContain("SoftwareApplication");
     expect(homeHtml).toContain("VitalMe");
   });

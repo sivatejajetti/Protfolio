@@ -143,7 +143,7 @@ const NODES_DATA: GraphNode[] = [
     desc: "Swiss editorial showcase & live telemetry hub.",
     details:
       "Built in React, TypeScript, and Tailwind CSS with dual-theme architecture, interactive case studies, and live GitHub telemetry.",
-    link: "https://tejajetti.vercel.app",
+    link: "https://tejajetti.me",
     git: "https://github.com/sivatejajetti/protfolio",
     stats: {
       Design: "Swiss Editorial",

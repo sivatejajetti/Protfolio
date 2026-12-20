@@ -4,39 +4,39 @@
   xmlns:image="http://www.google.com/schemas/sitemap-image/1.1"
 >
   <url>
-    <loc>https://tejajetti.vercel.app/</loc>
+    <loc>https://tejajetti.me/</loc>
     <lastmod>2026-12-20</lastmod>
     <changefreq>weekly</changefreq>
     <priority>1.0</priority>
     <image:image>
-      <image:loc>https://tejajetti.vercel.app/teja-hero.jpg</image:loc>
+      <image:loc>https://tejajetti.me/teja-hero.jpg</image:loc>
       <image:title>Teja Jetti — AI Developer &amp; Full Stack Engineer</image:title>
     </image:image>
     <image:image>
-      <image:loc>https://tejajetti.vercel.app/vitalme.png</image:loc>
+      <image:loc>https://tejajetti.me/vitalme.png</image:loc>
       <image:title>VitalMe — AI Fitness Telemetry &amp; Vision Hub</image:title>
     </image:image>
     <image:image>
-      <image:loc>https://tejajetti.vercel.app/mrcypher.png</image:loc>
+      <image:loc>https://tejajetti.me/mrcypher.png</image:loc>
       <image:title>Mr.Cypher — Interactive Cryptography &amp; Security Sandbox</image:title>
     </image:image>
     <image:image>
-      <image:loc>https://tejajetti.vercel.app/college360.png</image:loc>
+      <image:loc>https://tejajetti.me/college360.png</image:loc>
       <image:title>College360 — Geofenced University ERP &amp; Campus AI</image:title>
     </image:image>
     <image:image>
-      <image:loc>https://tejajetti.vercel.app/farmdirect.png</image:loc>
+      <image:loc>https://tejajetti.me/farmdirect.png</image:loc>
       <image:title>Farm Direct — D2C Agriculture Portal &amp; Crop Vision</image:title>
     </image:image>
   </url>
   <url>
-    <loc>https://tejajetti.vercel.app/graphify</loc>
+    <loc>https://tejajetti.me/graphify</loc>
     <lastmod>2026-12-20</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.8</priority>
   </url>
   <url>
-    <loc>https://tejajetti.vercel.app/resume</loc>
+    <loc>https://tejajetti.me/resume</loc>
     <lastmod>2026-12-20</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.8</priority>

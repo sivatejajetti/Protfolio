@@ -1,6 +1,6 @@
 import { EDUCATION, EXPERIENCE, PROFILE, PROJECTS, SKILL_GROUPS } from "@/data/portfolio";
 
-export const SITE_URL = "https://tejajetti.vercel.app";
+export const SITE_URL = "https://tejajetti.me";
 export const SITE_NAME = "Teja Jetti";
 export const DEFAULT_OG_IMAGE = `${SITE_URL}/teja-hero.jpg`;
 
