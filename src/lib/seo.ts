@@ -108,9 +108,9 @@ export function getSeoMetadata(pathname: string): SeoMetadata {
 
   if (path === "/") {
     return {
-      title: "Teja Jetti — AI Developer & Full Stack Engineer",
+      title: "Teja Jetti | Full Stack Developer & AI Engineer",
       description:
-        "Portfolio of Teja Jetti, an AI Developer and Full Stack Engineer from India building computer vision pipelines (YOLO11, MediaPipe), Gemini AI systems, and React/Next.js applications.",
+        "Teja Jetti is a Full Stack Developer and AI Engineer from India, building modern web applications, AI-powered solutions, and scalable digital products using React, Node.js, TypeScript, and Python.",
       canonical: `${SITE_URL}/`,
       robots: "index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1",
       ogType: "website",
@@ -126,6 +126,7 @@ export function getSeoMetadata(pathname: string): SeoMetadata {
             "@id": `${SITE_URL}/#website`,
             url: `${SITE_URL}/`,
             name: SITE_NAME,
+            alternateName: ["tejajetti.me", "Teja Jetti Portfolio"],
             description:
               "Editorial portfolio of Teja Jetti — AI Developer & Full Stack Engineer.",
             inLanguage: "en",
