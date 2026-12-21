@@ -3,16 +3,39 @@ import { Link } from "react-router-dom";
 import { ArrowLeft, Printer, Download, Mail, Github, Linkedin, MapPin } from "lucide-react";
 import {
   PROFILE,
-  PROJECTS,
   SKILL_GROUPS,
   EXPERIENCE,
   EDUCATION,
 } from "@/data/portfolio";
+import { usePortfolio } from "@/context/PortfolioContext";
 
 const Resume: React.FC = () => {
+  const { visibleProjects, visibility } = usePortfolio();
+
   const handlePrint = () => {
     window.print();
   };
+
+  if (!visibility.resume) {
+    return (
+      <main className="min-h-screen bg-background text-foreground flex items-center justify-center px-6">
+        <div className="max-w-md text-center space-y-4">
+          <p className="editorial-kicker">Resume</p>
+          <h1 className="text-4xl font-semibold tracking-[-0.03em]">Currently Hidden</h1>
+          <p className="text-sm text-muted-foreground">
+            This page has been toggled off in the portfolio settings.
+          </p>
+          <Link
+            to="/"
+            className="inline-flex items-center gap-2 px-5 py-2.5 rounded-full bg-primary text-primary-foreground text-sm font-medium hover:opacity-85 transition-opacity"
+          >
+            <ArrowLeft className="w-4 h-4" />
+            <span>Return Home</span>
+          </Link>
+        </div>
+      </main>
+    );
+  }
 
   return (
     <div className="min-h-screen bg-background text-foreground py-10 px-5 sm:px-8 md:px-12">
@@ -146,7 +169,7 @@ const Resume: React.FC = () => {
               Selected Projects
             </h2>
             <div className="space-y-4">
-              {PROJECTS.map((project) => (
+              {visibleProjects.map((project) => (
                 <div key={project.id} className="space-y-1">
                   <div className="flex flex-wrap justify-between items-baseline gap-2">
                     <h3 className="font-semibold text-sm">

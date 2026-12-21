@@ -11,6 +11,7 @@ const ROUTES = [
   { url: "/", outFile: path.join(distDir, "index.html") },
   { url: "/graphify", outFile: path.join(distDir, "graphify", "index.html") },
   { url: "/resume", outFile: path.join(distDir, "resume", "index.html") },
+  { url: "/admin", outFile: path.join(distDir, "admin", "index.html") },
   { url: "/404", outFile: path.join(distDir, "404.html") },
 ];
 

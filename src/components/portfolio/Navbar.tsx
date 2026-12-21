@@ -3,24 +3,36 @@ import { motion, AnimatePresence } from "framer-motion";
 import { Link, useLocation, useNavigate } from "react-router-dom";
 import { ArrowUpRight, Check, Copy, Moon, Sun, X } from "lucide-react";
 import { useTheme } from "next-themes";
-import { PROFILE } from "@/data/portfolio";
+import { PROFILE, type SectionKey } from "@/data/portfolio";
+import { usePortfolio } from "@/context/PortfolioContext";
 
-const MENU_LINKS = [
-  { index: "01", label: "Work", target: "#projects", isRoute: false },
-  { index: "02", label: "About", target: "#about", isRoute: false },
-  { index: "03", label: "Capabilities", target: "#skills", isRoute: false },
-  { index: "04", label: "Experience", target: "#experience", isRoute: false },
-  { index: "05", label: "Graphify", target: "/graphify", isRoute: true },
-  { index: "06", label: "Resume", target: "/resume", isRoute: true },
-  { index: "07", label: "Contact", target: "#contact", isRoute: false },
+const MENU_LINKS: {
+  index: string;
+  label: string;
+  target: string;
+  isRoute: boolean;
+  visibilityKey: SectionKey;
+}[] = [
+  { index: "01", label: "Work", target: "#projects", isRoute: false, visibilityKey: "projects" },
+  { index: "02", label: "About", target: "#about", isRoute: false, visibilityKey: "about" },
+  { index: "03", label: "Capabilities", target: "#skills", isRoute: false, visibilityKey: "skills" },
+  { index: "04", label: "Experience", target: "#experience", isRoute: false, visibilityKey: "experience" },
+  { index: "05", label: "Graphify", target: "/graphify", isRoute: true, visibilityKey: "graphify" },
+  { index: "06", label: "Resume", target: "/resume", isRoute: true, visibilityKey: "resume" },
+  { index: "07", label: "Contact", target: "#contact", isRoute: false, visibilityKey: "contact" },
 ];
 
-const HEADER_NAV_LINKS = [
-  { label: "Work", target: "#projects", isRoute: false },
-  { label: "About", target: "#about", isRoute: false },
-  { label: "Graphify", target: "/graphify", isRoute: true },
-  { label: "Resume", target: "/resume", isRoute: true },
-  { label: "Contact", target: "#contact", isRoute: false },
+const HEADER_NAV_LINKS: {
+  label: string;
+  target: string;
+  isRoute: boolean;
+  visibilityKey: SectionKey;
+}[] = [
+  { label: "Work", target: "#projects", isRoute: false, visibilityKey: "projects" },
+  { label: "About", target: "#about", isRoute: false, visibilityKey: "about" },
+  { label: "Graphify", target: "/graphify", isRoute: true, visibilityKey: "graphify" },
+  { label: "Resume", target: "/resume", isRoute: true, visibilityKey: "resume" },
+  { label: "Contact", target: "#contact", isRoute: false, visibilityKey: "contact" },
 ];
 
 const Navbar = () => {
@@ -31,9 +43,12 @@ const Navbar = () => {
   const [mounted, setMounted] = useState(false);
 
   const { theme, setTheme } = useTheme();
+  const { visibility } = usePortfolio();
   const location = useLocation();
   const navigate = useNavigate();
   const isHome = location.pathname === "/";
+  const visibleHeaderLinks = HEADER_NAV_LINKS.filter((item) => visibility[item.visibilityKey]);
+  const visibleMenuLinks = MENU_LINKS.filter((item) => visibility[item.visibilityKey]);
 
   useEffect(() => {
     setMounted(true);
@@ -136,7 +151,7 @@ const Navbar = () => {
             aria-label="Primary navigation"
             className="hidden lg:flex items-center gap-6 text-xs font-mono uppercase tracking-[0.14em] text-muted-foreground"
           >
-            {HEADER_NAV_LINKS.map((item) =>
+            {visibleHeaderLinks.map((item) =>
               item.isRoute ? (
                 <Link
                   key={item.label}
@@ -249,7 +264,7 @@ const Navbar = () => {
             <div className="editorial-container w-full my-auto py-8">
               <div className="grid lg:grid-cols-12 gap-12 items-end">
                 <nav aria-label="Full navigation index" className="lg:col-span-8 flex flex-col divide-y divide-border/70 border-y border-border/70">
-                  {MENU_LINKS.map((item, idx) => (
+                  {visibleMenuLinks.map((item, idx) => (
                     <motion.div
                       key={item.label}
                       initial={{ opacity: 0, y: 16 }}

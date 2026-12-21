@@ -14,7 +14,35 @@ export interface ProjectItem {
   live?: string;
   image: string;
   metrics: { label: string; value: string }[];
+  visible?: boolean;
+  sortOrder?: number;
 }
+
+export interface SectionVisibility {
+  hero: boolean;
+  projects: boolean;
+  about: boolean;
+  skills: boolean;
+  experience: boolean;
+  education: boolean;
+  contact: boolean;
+  graphify: boolean;
+  resume: boolean;
+}
+
+export type SectionKey = keyof SectionVisibility;
+
+export const DEFAULT_VISIBILITY: SectionVisibility = {
+  hero: true,
+  projects: true,
+  about: true,
+  skills: true,
+  experience: true,
+  education: true,
+  contact: true,
+  graphify: true,
+  resume: true,
+};
 
 export interface SkillGroup {
   index: string;

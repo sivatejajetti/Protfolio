@@ -3,6 +3,7 @@ import { Link } from "react-router-dom";
 import { useTheme } from "next-themes";
 import { useEffect, useState } from "react";
 import { PROFILE } from "@/data/portfolio";
+import { usePortfolio } from "@/context/PortfolioContext";
 
 const PORTRAIT_MASK = [
   "linear-gradient(to right, transparent 0%, rgba(0,0,0,0.4) 10%, #000 24%, #000 76%, rgba(0,0,0,0.4) 90%, transparent 100%)",
@@ -15,6 +16,7 @@ const FLICKER_PAUSE_MS = 65;
 
 const Hero = () => {
   const { resolvedTheme } = useTheme();
+  const { visibility } = usePortfolio();
   const [mounted, setMounted] = useState(false);
   const [isRobotFlicker, setIsRobotFlicker] = useState(false);
 
@@ -234,19 +236,21 @@ const Hero = () => {
                 {PROFILE.tagline}
               </p>
 
-              <a
-                href="#projects"
-                onClick={(e) => {
-                  e.preventDefault();
-                  scrollTo("projects");
-                }}
-                className="group inline-flex items-center gap-2.5 text-sm sm:text-base font-mono uppercase tracking-[0.14em] text-muted-foreground hover:text-foreground transition-colors"
-              >
-                <span>Explore Selected Work</span>
-                <span className="inline-block group-hover:translate-y-0.5 transition-transform">
-                  ↓
-                </span>
-              </a>
+              {visibility.projects && (
+                <a
+                  href="#projects"
+                  onClick={(e) => {
+                    e.preventDefault();
+                    scrollTo("projects");
+                  }}
+                  className="group inline-flex items-center gap-2.5 text-sm sm:text-base font-mono uppercase tracking-[0.14em] text-muted-foreground hover:text-foreground transition-colors"
+                >
+                  <span>Explore Selected Work</span>
+                  <span className="inline-block group-hover:translate-y-0.5 transition-transform">
+                    ↓
+                  </span>
+                </a>
+              )}
             </div>
           </motion.div>
         </div>
@@ -274,20 +278,24 @@ const Hero = () => {
 
           {/* Right Pill Actions (Graphify + Get in touch) */}
           <div className="flex items-center gap-3 self-start md:self-auto">
-            <Link
-              to="/graphify"
-              className="px-6 py-3 rounded-full bg-secondary text-secondary-foreground text-base sm:text-lg font-medium tracking-[-0.01em] hover:bg-muted transition-colors inline-flex items-center gap-2.5"
-            >
-              <span className="w-2.5 h-2.5 rounded-full bg-emerald-500 animate-pulse" />
-              <span>Graphify</span>
-            </Link>
-            <button
-              type="button"
-              onClick={() => scrollTo("contact")}
-              className="px-6 py-3 rounded-full bg-primary text-primary-foreground text-base sm:text-lg font-medium tracking-[-0.01em] hover:opacity-85 transition-opacity"
-            >
-              Get in touch
-            </button>
+            {visibility.graphify && (
+              <Link
+                to="/graphify"
+                className="px-6 py-3 rounded-full bg-secondary text-secondary-foreground text-base sm:text-lg font-medium tracking-[-0.01em] hover:bg-muted transition-colors inline-flex items-center gap-2.5"
+              >
+                <span className="w-2.5 h-2.5 rounded-full bg-emerald-500 animate-pulse" />
+                <span>Graphify</span>
+              </Link>
+            )}
+            {visibility.contact && (
+              <button
+                type="button"
+                onClick={() => scrollTo("contact")}
+                className="px-6 py-3 rounded-full bg-primary text-primary-foreground text-base sm:text-lg font-medium tracking-[-0.01em] hover:opacity-85 transition-opacity"
+              >
+                Get in touch
+              </button>
+            )}
           </div>
         </div>
       </motion.div>

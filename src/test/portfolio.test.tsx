@@ -1,14 +1,17 @@
-import { describe, it, expect, beforeAll, vi, afterEach } from "vitest";
+import { describe, it, expect, beforeAll, vi, afterEach, beforeEach } from "vitest";
 import { render, screen, fireEvent, waitFor, act } from "@testing-library/react";
 import { MemoryRouter } from "react-router-dom";
 import { ThemeProvider } from "next-themes";
 import { PROJECTS, PROFILE, SKILL_GROUPS } from "@/data/portfolio";
 import { buildSeoHeadHtml, getSeoMetadata, SITE_URL } from "@/lib/seo";
+import { PortfolioProvider } from "@/context/PortfolioContext";
 import SeoHead from "@/components/SeoHead";
 import Hero from "@/components/portfolio/Hero";
 import Navbar from "@/components/portfolio/Navbar";
 import Projects from "@/components/portfolio/Projects";
 import Footer from "@/components/portfolio/Footer";
+import Index from "@/pages/Index";
+import Admin from "@/pages/Admin";
 
 beforeAll(() => {
   class IntersectionObserverMock {
@@ -20,6 +23,39 @@ beforeAll(() => {
     writable: true,
     value: IntersectionObserverMock,
   });
+
+  class ResizeObserverMock {
+    observe() {}
+    unobserve() {}
+    disconnect() {}
+  }
+  Object.defineProperty(window, "ResizeObserver", {
+    writable: true,
+    value: ResizeObserverMock,
+  });
+
+  if (typeof window.localStorage?.getItem !== "function") {
+    const store = new Map<string, string>();
+    Object.defineProperty(window, "localStorage", {
+      configurable: true,
+      value: {
+        getItem: (key: string) => store.get(key) ?? null,
+        setItem: (key: string, value: string) => {
+          store.set(key, String(value));
+        },
+        removeItem: (key: string) => {
+          store.delete(key);
+        },
+        clear: () => {
+          store.clear();
+        },
+      },
+    });
+  }
+});
+
+beforeEach(() => {
+  window.localStorage?.clear?.();
 });
 
 afterEach(() => {
@@ -29,7 +65,9 @@ afterEach(() => {
 const renderWithProviders = (ui: React.ReactElement, initialEntries = ["/"]) =>
   render(
     <ThemeProvider attribute="class" defaultTheme="light" enableSystem={false}>
-      <MemoryRouter initialEntries={initialEntries}>{ui}</MemoryRouter>
+      <PortfolioProvider>
+        <MemoryRouter initialEntries={initialEntries}>{ui}</MemoryRouter>
+      </PortfolioProvider>
     </ThemeProvider>
   );
 
@@ -113,16 +151,69 @@ describe("Portfolio data & components", () => {
   });
 });
 
+describe("Admin CMS & visibility controls", () => {
+  it("toggles section visibility and hides sections on Index", async () => {
+    renderWithProviders(
+      <>
+        <Admin />
+        <Index />
+      </>
+    );
+
+    expect(screen.getByText(/Stack & tooling\./i)).toBeInTheDocument();
+
+    const skillsToggle = screen.getByRole("switch", {
+      name: /Toggle Capabilities \(Skills\) visibility/i,
+    });
+    fireEvent.click(skillsToggle);
+
+    await waitFor(() => {
+      expect(screen.queryByText(/Stack & tooling\./i)).not.toBeInTheDocument();
+    });
+  });
+
+  it("adds a new project from Admin Projects Manager", async () => {
+    renderWithProviders(
+      <>
+        <Admin />
+        <Projects />
+      </>
+    );
+
+    fireEvent.click(screen.getByRole("button", { name: /Projects \(/i }));
+    fireEvent.click(screen.getByRole("button", { name: /Add Project/i }));
+
+    fireEvent.change(screen.getByLabelText(/^Title \*/i), {
+      target: { value: "VisionPulse" },
+    });
+    fireEvent.change(screen.getByLabelText(/^Subtitle \*/i), {
+      target: { value: "Edge Telemetry Engine" },
+    });
+    fireEvent.change(screen.getByLabelText(/^Short Summary \*/i), {
+      target: { value: "Real-time edge computer vision diagnostics dashboard." },
+    });
+
+    fireEvent.click(screen.getByRole("button", { name: /^Add Project$/i }));
+
+    await waitFor(() => {
+      expect(screen.getByRole("button", { name: /Open VisionPulse case study/i })).toBeInTheDocument();
+    });
+  });
+});
+
 describe("SEO metadata & structured data", () => {
   it("produces unique canonicals, titles, and JSON-LD for each indexable route", () => {
     const home = getSeoMetadata("/");
     const graphify = getSeoMetadata("/graphify");
     const resume = getSeoMetadata("/resume");
+    const admin = getSeoMetadata("/admin");
     const missing = getSeoMetadata("/does-not-exist");
 
     expect(home.canonical).toBe(`${SITE_URL}/`);
     expect(graphify.canonical).toBe(`${SITE_URL}/graphify`);
     expect(resume.canonical).toBe(`${SITE_URL}/resume`);
+    expect(admin.canonical).toBeUndefined();
+    expect(admin.robots).toBe("noindex, nofollow");
     expect(missing.canonical).toBeUndefined();
     expect(missing.robots).toBe("noindex, nofollow");
 

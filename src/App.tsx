@@ -5,6 +5,7 @@ import { TooltipProvider } from "@/components/ui/tooltip";
 import { ThemeProvider } from "next-themes";
 import { BrowserRouter, Routes, Route } from "react-router-dom";
 import SeoHead from "@/components/SeoHead";
+import { PortfolioProvider } from "@/context/PortfolioContext";
 import Index from "./pages/Index";
 import NotFound from "./pages/NotFound";
 import { normalizePathname } from "./lib/seo";
@@ -39,9 +40,11 @@ function preloadableLazy<T extends ComponentType<Record<string, never>>>(
 
 const graphifyRoute = preloadableLazy(() => import("./pages/Graphify"));
 const resumeRoute = preloadableLazy(() => import("./pages/Resume"));
+const adminRoute = preloadableLazy(() => import("./pages/Admin"));
 
 const Graphify = graphifyRoute.Component;
 const Resume = resumeRoute.Component;
+const Admin = adminRoute.Component;
 
 export async function preloadRoute(pathname: string): Promise<void> {
   const path = normalizePathname(pathname);
@@ -49,6 +52,8 @@ export async function preloadRoute(pathname: string): Promise<void> {
     await graphifyRoute.preload();
   } else if (path === "/resume") {
     await resumeRoute.preload();
+  } else if (path === "/admin") {
+    await adminRoute.preload();
   }
 }
 
@@ -60,11 +65,13 @@ const RouteFallback = () => (
 
 export const AppProviders = ({ children }: { children: React.ReactNode }) => (
   <ThemeProvider attribute="class" defaultTheme="light" enableSystem={false}>
-    <TooltipProvider>
-      <Toaster />
-      <Sonner />
-      {children}
-    </TooltipProvider>
+    <PortfolioProvider>
+      <TooltipProvider>
+        <Toaster />
+        <Sonner />
+        {children}
+      </TooltipProvider>
+    </PortfolioProvider>
   </ThemeProvider>
 );
 
@@ -76,6 +83,7 @@ export const AppRoutes = () => (
         <Route path="/" element={<Index />} />
         <Route path="/graphify" element={<Graphify />} />
         <Route path="/resume" element={<Resume />} />
+        <Route path="/admin" element={<Admin />} />
         {/* ADD ALL CUSTOM ROUTES ABOVE THE CATCH-ALL "*" ROUTE */}
         <Route path="*" element={<NotFound />} />
       </Routes>

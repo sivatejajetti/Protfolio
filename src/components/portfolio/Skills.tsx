@@ -2,8 +2,10 @@ import { motion } from "framer-motion";
 import { Link } from "react-router-dom";
 import { ArrowUpRight } from "lucide-react";
 import { SKILL_GROUPS } from "@/data/portfolio";
+import { usePortfolio } from "@/context/PortfolioContext";
 
 const Skills = () => {
+  const { visibility } = usePortfolio();
   return (
     <section id="skills" className="py-24 sm:py-36 border-t border-border/80">
       <div className="editorial-container">
@@ -14,15 +16,17 @@ const Skills = () => {
               Stack &amp; tooling.
             </h2>
           </div>
-          <div className="lg:col-span-5 lg:text-right">
-            <Link
-              to="/graphify"
-              className="inline-flex items-center gap-2.5 px-6 py-3 rounded-full border border-border bg-card hover:bg-primary hover:text-primary-foreground text-sm sm:text-base font-mono uppercase tracking-wider transition-colors"
-            >
-              <span>Inspect Interactive Skill Graph</span>
-              <ArrowUpRight className="w-4 h-4" />
-            </Link>
-          </div>
+          {visibility.graphify && (
+            <div className="lg:col-span-5 lg:text-right">
+              <Link
+                to="/graphify"
+                className="inline-flex items-center gap-2.5 px-6 py-3 rounded-full border border-border bg-card hover:bg-primary hover:text-primary-foreground text-sm sm:text-base font-mono uppercase tracking-wider transition-colors"
+              >
+                <span>Inspect Interactive Skill Graph</span>
+                <ArrowUpRight className="w-4 h-4" />
+              </Link>
+            </div>
+          )}
         </div>
 
         {/* Hairline List of Skill Domains */}

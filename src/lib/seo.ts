@@ -248,6 +248,19 @@ export function getSeoMetadata(pathname: string): SeoMetadata {
     };
   }
 
+  if (path === "/admin") {
+    return {
+      title: "Admin Panel | Teja Jetti",
+      description: "Protected portfolio content and visibility management console.",
+      canonical: undefined,
+      robots: "noindex, nofollow",
+      ogType: "website",
+      ogImage: DEFAULT_OG_IMAGE,
+      ogImageAlt: "Teja Jetti Portfolio Admin",
+      jsonLd: null,
+    };
+  }
+
   return {
     title: "404 — Page Not Found | Teja Jetti",
     description: "The requested page on Teja Jetti's portfolio could not be found.",

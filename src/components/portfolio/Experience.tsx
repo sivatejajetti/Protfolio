@@ -2,8 +2,10 @@ import { motion } from "framer-motion";
 import { Link } from "react-router-dom";
 import { ArrowUpRight } from "lucide-react";
 import { EXPERIENCE } from "@/data/portfolio";
+import { usePortfolio } from "@/context/PortfolioContext";
 
 const Experience = () => {
+  const { visibility } = usePortfolio();
   return (
     <section id="experience" className="py-24 sm:py-36 border-t border-border/80">
       <div className="editorial-container">
@@ -18,13 +20,15 @@ const Experience = () => {
                 Hands-on security internships, timed hackathons, and self-directed production launches.
               </p>
             </div>
-            <Link
-              to="/resume"
-              className="inline-flex items-center gap-2 px-5 py-2.5 rounded-full border border-border bg-card hover:bg-primary hover:text-primary-foreground text-xs sm:text-sm font-mono uppercase tracking-wider transition-colors"
-            >
-              <span>View Printable Resume</span>
-              <ArrowUpRight className="w-4 h-4" />
-            </Link>
+            {visibility.resume && (
+              <Link
+                to="/resume"
+                className="inline-flex items-center gap-2 px-5 py-2.5 rounded-full border border-border bg-card hover:bg-primary hover:text-primary-foreground text-xs sm:text-sm font-mono uppercase tracking-wider transition-colors"
+              >
+                <span>View Printable Resume</span>
+                <ArrowUpRight className="w-4 h-4" />
+              </Link>
+            )}
           </div>
 
           <div className="lg:col-span-8 border-t border-border">

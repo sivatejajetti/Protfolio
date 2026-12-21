@@ -1,10 +1,12 @@
 import { useState } from "react";
 import { motion, AnimatePresence } from "framer-motion";
 import { ArrowUpRight, Github } from "lucide-react";
-import { PROJECTS, ProjectItem } from "@/data/portfolio";
+import { ProjectItem } from "@/data/portfolio";
+import { usePortfolio } from "@/context/PortfolioContext";
 import ProjectModal from "./ProjectModal";
 
 const Projects = () => {
+  const { visibleProjects } = usePortfolio();
   const [hoveredProject, setHoveredProject] = useState<ProjectItem | null>(null);
   const [selectedProject, setSelectedProject] = useState<ProjectItem | null>(null);
   const [isModalOpen, setIsModalOpen] = useState(false);
@@ -13,6 +15,9 @@ const Projects = () => {
     setSelectedProject(project);
     setIsModalOpen(true);
   };
+
+  const activePreview =
+    visibleProjects.find((project) => project.id === hoveredProject?.id) ?? visibleProjects[0];
 
   return (
     <section id="projects" className="py-24 sm:py-36 border-t border-border/80 relative">
@@ -29,20 +34,22 @@ const Projects = () => {
           </div>
           <div className="lg:col-span-5 lg:text-right">
             <p className="text-lg sm:text-xl text-muted-foreground max-w-lg lg:ml-auto leading-relaxed">
-              Four shipped applications spanning computer vision telemetry, applied cryptography,
-              geofenced campus operations, and agricultural AI. Click any row for architecture details.
+              {visibleProjects.length === 0
+                ? "Projects will appear here once published from the portfolio manager."
+                : `${visibleProjects.length} shipped application${visibleProjects.length === 1 ? "" : "s"} spanning AI systems, full-stack engineering, and interactive web tooling. Click any row for architecture details.`}
             </p>
           </div>
         </div>
 
         {/* Editorial Numbered Index + Sticky Preview */}
+        {visibleProjects.length > 0 && activePreview && (
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-12 items-start">
           {/* Project Rows */}
           <div
             className="lg:col-span-7 border-t border-border"
             onMouseLeave={() => setHoveredProject(null)}
           >
-            {PROJECTS.map((project, index) => {
+            {visibleProjects.map((project, index) => {
               const isHovered = hoveredProject?.id === project.id;
 
               return (
@@ -168,9 +175,9 @@ const Projects = () => {
               <div className="relative aspect-[4/3.6] rounded-xl overflow-hidden bg-secondary border border-border/70">
                 <AnimatePresence mode="wait" initial={false}>
                   <motion.img
-                    key={(hoveredProject || PROJECTS[0]).id}
-                    src={(hoveredProject || PROJECTS[0]).image}
-                    alt={`${(hoveredProject || PROJECTS[0]).title} — ${(hoveredProject || PROJECTS[0]).subtitle} interface`}
+                    key={activePreview.id}
+                    src={activePreview.image}
+                    alt={`${activePreview.title} — ${activePreview.subtitle} interface`}
                     width={1024}
                     height={1024}
                     decoding="async"
@@ -185,14 +192,14 @@ const Projects = () => {
 
               <div className="px-1 space-y-3">
                 <p className="text-xl font-semibold tracking-[-0.015em]">
-                  {(hoveredProject || PROJECTS[0]).subtitle}
+                  {activePreview.subtitle}
                 </p>
                 <p className="text-base text-muted-foreground leading-relaxed line-clamp-3">
-                  {(hoveredProject || PROJECTS[0]).longDescription}
+                  {activePreview.longDescription}
                 </p>
                 <button
                   type="button"
-                  onClick={() => openModal(hoveredProject || PROJECTS[0])}
+                  onClick={() => openModal(activePreview)}
                   className="pt-1 inline-flex items-center gap-2 text-sm font-mono uppercase tracking-wider text-foreground hover:opacity-70 transition-opacity"
                 >
                   <span>Open Case Study</span>
@@ -202,6 +209,7 @@ const Projects = () => {
             </div>
           </div>
         </div>
+        )}
       </div>
 
       <ProjectModal

@@ -35,6 +35,7 @@ import {
 import Navbar from "@/components/portfolio/Navbar";
 import Footer from "@/components/portfolio/Footer";
 import { PROFILE } from "@/data/portfolio";
+import { usePortfolio } from "@/context/PortfolioContext";
 
 interface GraphNode {
   id: string;
@@ -272,6 +273,7 @@ const Graphify: React.FC = () => {
   const [mounted, setMounted] = useState(false);
 
   const { resolvedTheme } = useTheme();
+  const { visibility, visibleProjects } = usePortfolio();
   const isDark = mounted && resolvedTheme === "dark";
 
   useEffect(() => {
@@ -458,6 +460,31 @@ const Graphify: React.FC = () => {
     color: isDark ? "#f5f5f4" : "#0b0b0b",
   };
 
+  if (!visibility.graphify) {
+    return (
+      <div className="min-h-screen bg-background text-foreground">
+        <Navbar />
+        <main className="min-h-[80vh] flex items-center justify-center px-6 pt-24">
+          <div className="max-w-md text-center space-y-4">
+            <p className="editorial-kicker">Graphify</p>
+            <h1 className="text-4xl font-semibold tracking-[-0.03em]">Currently Hidden</h1>
+            <p className="text-sm text-muted-foreground">
+              The Graphify view is currently hidden in portfolio visibility settings.
+            </p>
+            <Link
+              to="/"
+              className="inline-flex items-center gap-2 px-5 py-2.5 rounded-full bg-primary text-primary-foreground text-sm font-medium hover:opacity-85 transition-opacity"
+            >
+              <ArrowLeft className="w-4 h-4" />
+              <span>Return Home</span>
+            </Link>
+          </div>
+        </main>
+        <Footer />
+      </div>
+    );
+  }
+
   return (
     <div className="min-h-screen bg-background text-foreground">
       <Navbar />
@@ -533,7 +560,7 @@ const Graphify: React.FC = () => {
               },
               {
                 label: "Flagship Builds",
-                value: "04",
+                value: String(visibleProjects.length).padStart(2, "0"),
                 note: "AI, Security, ERP & D2C",
                 icon: Layers,
               },

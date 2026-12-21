@@ -26,6 +26,7 @@ export default defineConfig(({ mode, isSsrBuild }) => ({
             manualChunks: {
               "react-vendor": ["react", "react-dom", "react-router-dom"],
               "motion-vendor": ["framer-motion"],
+              "supabase-vendor": ["@supabase/supabase-js"],
               "ui-vendor": [
                 "@radix-ui/react-dialog",
                 "@radix-ui/react-tooltip",

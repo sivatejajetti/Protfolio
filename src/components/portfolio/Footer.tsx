@@ -1,8 +1,11 @@
 import { Link } from "react-router-dom";
 import { ArrowUpRight } from "lucide-react";
 import { PROFILE } from "@/data/portfolio";
+import { usePortfolio } from "@/context/PortfolioContext";
 
 const Footer = () => {
+  const { visibility } = usePortfolio();
+
   const scrollToTop = () => {
     window.scrollTo({ top: 0, behavior: "smooth" });
   };
@@ -21,21 +24,31 @@ const Footer = () => {
           aria-label="Footer navigation"
           className="flex flex-wrap items-center gap-6 sm:gap-7 text-sm sm:text-base font-mono uppercase tracking-wider text-muted-foreground"
         >
-          <a href="/#projects" className="hover:text-foreground transition-colors">
-            Work
-          </a>
-          <a href="/#about" className="hover:text-foreground transition-colors">
-            About
-          </a>
-          <Link to="/graphify" className="hover:text-foreground transition-colors">
-            Graphify
-          </Link>
-          <Link to="/resume" className="hover:text-foreground transition-colors">
-            Resume
-          </Link>
-          <a href="/#contact" className="hover:text-foreground transition-colors">
-            Contact
-          </a>
+          {visibility.projects && (
+            <a href="/#projects" className="hover:text-foreground transition-colors">
+              Work
+            </a>
+          )}
+          {visibility.about && (
+            <a href="/#about" className="hover:text-foreground transition-colors">
+              About
+            </a>
+          )}
+          {visibility.graphify && (
+            <Link to="/graphify" className="hover:text-foreground transition-colors">
+              Graphify
+            </Link>
+          )}
+          {visibility.resume && (
+            <Link to="/resume" className="hover:text-foreground transition-colors">
+              Resume
+            </Link>
+          )}
+          {visibility.contact && (
+            <a href="/#contact" className="hover:text-foreground transition-colors">
+              Contact
+            </a>
+          )}
         </nav>
 
         <div className="flex items-center gap-4">
