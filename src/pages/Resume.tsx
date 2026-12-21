@@ -133,7 +133,7 @@ const Resume: React.FC = () => {
                 className="flex items-center gap-2 hover:text-foreground transition-colors"
               >
                 <Linkedin className="w-3.5 h-3.5 shrink-0" />
-                <span>linkedin.com/in/teja-jetti-970158353</span>
+                <span>linkedin.com/in/sivatejajetti</span>
               </a>
             </div>
           </div>

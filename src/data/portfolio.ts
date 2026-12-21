@@ -84,7 +84,7 @@ export const PROFILE = {
   pillars: ["AI ENGINEERING", "FULL STACK SYSTEMS", "COMPUTER VISION"],
   socials: [
     { label: "GitHub", href: "https://github.com/sivatejajetti", handle: "@sivatejajetti" },
-    { label: "LinkedIn", href: "https://linkedin.com/in/teja-jetti-970158353", handle: "teja-jetti" },
+    { label: "LinkedIn", href: "https://linkedin.com/in/sivatejajetti", handle: "sivatejajetti" },
     { label: "Instagram", href: "https://instagram.com/t3ja_j", handle: "@t3ja_j" },
     { label: "YouTube", href: "https://youtube.com/@sivatejajetti", handle: "@sivatejajetti" }
   ],
